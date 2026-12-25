@@ -46,7 +46,7 @@ warnings:
     domain: animals
     label: Animal death
     description: Death of an animal, including pets, livestock, or wildlife.
-    aliases: ["animal deaths", "pet death", "death of an animal", "death of a pet", "animal killed", "pet dies"]
+    aliases: ["animal deaths", "pet death", "death of an animal", "death of a pet", "animal killed", "pet dies", "animal murder"]
   - id: animals.dog-death
     domain: animals
     parent: animals.death
@@ -114,7 +114,7 @@ warnings:
     domain: violence
     label: Physical assault
     description: Non-lethal physical attack, beating, or battery.
-    aliases: ["assault", "beating", "physical violence", "brawling", "physical attack", "battery"]
+    aliases: ["assault", "beating", "physical violence", "brawling", "physical attack", "battery", "fighting"]
   - id: violence.torture
     domain: violence
     label: Torture
@@ -135,12 +135,12 @@ warnings:
     domain: violence
     label: Weapon violence
     description: Violence involving knives, blades, axes, or blunt weapons.
-    aliases: ["knife violence", "stabbing", "sword violence", "axe violence", "knife, sword & axe violence", "blunt force"]
+    aliases: ["knife violence", "stabbing", "sword violence", "axe violence", "knife, sword & axe violence", "blunt force", "axes", "knives"]
   - id: violence.kidnapping
     domain: violence
     label: Kidnapping
     description: Abduction or forcible removal of a person.
-    aliases: ["abduction", "abducted", "kidnapped"]
+    aliases: ["abduction", "abducted", "kidnapped", "child abduction"]
   - id: violence.captivity
     domain: violence
     label: Captivity
@@ -175,7 +175,7 @@ warnings:
     domain: violence
     label: Police brutality
     description: Excessive force, abuse, or violence by law enforcement.
-    aliases: ["police violence", "law enforcement abuse", "police shooting"]
+    aliases: ["police violence", "law enforcement abuse", "police shooting", "state violence"]
   - id: violence.gang-violence
     domain: violence
     label: Gang violence
@@ -210,7 +210,7 @@ warnings:
     domain: violence
     label: Severe accidents
     description: Car, plane, train, or boating crashes and collisions.
-    aliases: ["car accident", "car crash", "plane crash", "train accident", "boating accident", "maritime disaster", "hit by a car"]
+    aliases: ["car accident", "car crash", "plane crash", "train accident", "boating accident", "maritime disaster", "hit by a car", "road trauma"]
   - id: violence.explosions
     domain: violence
     label: Explosions or bombings
@@ -224,12 +224,12 @@ warnings:
     domain: sexual
     label: Rape
     description: Explicit or implied non-consensual sexual penetration.
-    aliases: ["gang rape", "rape/non-con", "non-con", "non-consensual sex", "sexual violence"]
+    aliases: ["gang rape", "rape/non-con", "non-con", "non-consensual sex", "sexual violence", "rape threats"]
   - id: sexual.assault
     domain: sexual
     label: Sexual assault
     description: Non-consensual sexual contact or attempted sexual assault.
-    aliases: ["sa", "attempted rape", "attempted sexual assault", "molestation", "groping", "sexual abuse"]
+    aliases: ["sa", "attempted rape", "attempted sexual assault", "molestation", "groping", "sexual abuse", "non-consensual kissing", "sexual abuse and assault"]
   - id: sexual.dubious-consent
     domain: sexual
     label: Dubious consent
@@ -249,7 +249,7 @@ warnings:
     domain: sexual
     label: Child sexual abuse or grooming
     description: Sexual abuse, exploitation, or grooming of minors.
-    aliases: ["csa", "child sexual abuse", "grooming", "pedophilia", "paedophilia", "underage sexual content", "underage sex"]
+    aliases: ["csa", "child sexual abuse", "childhood sexual assault", "grooming", "pedophilia", "paedophilia", "underage sexual content", "underage sex"]
   - id: sexual.statutory-rape
     domain: sexual
     parent: sexual.csa-grooming
@@ -260,7 +260,7 @@ warnings:
     domain: sexual
     label: Incest
     description: Sexual or romantic relationships between close blood relatives.
-    aliases: ["familial sexual abuse", "pseudo-incest"]
+    aliases: ["familial sexual abuse", "pseudo-incest", "incestuous desire"]
   - id: sexual.trafficking
     domain: sexual
     label: Sex trafficking
@@ -275,7 +275,7 @@ warnings:
     domain: sexual
     label: Explicit sexual content
     description: Graphic on-page depictions of consensual sexual activity.
-    aliases: ["sexual content", "explicit sex", "erotica", "smut", "open door romance"]
+    aliases: ["sexual content", "sex", "explicit sex", "sexually explicit scenes", "oral sex", "erotica", "smut", "open door romance"]
   - id: sexual.sex-work
     domain: sexual
     label: Sex work
@@ -295,11 +295,20 @@ warnings:
   # =========================================================================
   # 4. abuse
   # =========================================================================
+  - id: abuse.general
+    domain: abuse
+    label: Abuse
+    description: General or unspecified depictions of abuse.
+  - id: abuse.physical
+    domain: abuse
+    parent: abuse.general
+    label: Physical abuse
+    description: Physical abuse or recurring bodily mistreatment within relationships or caregiving.
   - id: abuse.child
     domain: abuse
     label: Child abuse or neglect
     description: Physical, emotional abuse, or severe neglect of a child.
-    aliases: ["child abuse", "child neglect", "abusive parents", "parental abuse", "child maltreatment"]
+    aliases: ["child abuse", "child neglect", "parental neglect", "abusive parents", "parental abuse", "child maltreatment"]
   - id: abuse.domestic
     domain: abuse
     label: Domestic abuse
@@ -366,7 +375,7 @@ warnings:
     domain: abuse
     label: Toxic relationships
     description: Unhealthy, codependent, or persistently harmful friendships or romances.
-    aliases: ["toxic friendship", "toxic family", "toxic relationship", "codependency", "dysfunctional family"]
+    aliases: ["toxic friendship", "toxic family", "toxic relationship", "abusive relationship", "abusive relationships", "codependency", "dysfunctional family"]
   - id: abuse.divorce
     domain: abuse
     label: Divorce
@@ -381,6 +390,11 @@ warnings:
   # =========================================================================
   # 5. mental-health
   # =========================================================================
+  - id: mental-health.mental-illness
+    domain: mental-health
+    label: Mental illness
+    description: General or unspecified mental illness or psychological distress.
+    aliases: ["mental health", "mental health issues", "mental breakdown", "psychological distress"]
   - id: mental-health.suicide
     domain: mental-health
     label: Suicide
@@ -390,7 +404,7 @@ warnings:
     domain: mental-health
     label: Suicidal ideation
     description: Thoughts, urges, or planning related to suicide.
-    aliases: ["suicidal thoughts", "passive suicidal ideation", "wish to die"]
+    aliases: ["suicidal thoughts", "suicide ideation", "passive suicidal ideation", "wish to die"]
   - id: mental-health.self-harm
     domain: mental-health
     label: Self-harm
@@ -421,7 +435,7 @@ warnings:
     domain: mental-health
     label: Eating disorder
     description: Anorexia, bulimia, binge eating, or disordered eating behaviors.
-    aliases: ["eating disorders", "disordered eating", "anorexia", "bulimia", "binge eating", "restricting food", "purging", "ed"]
+    aliases: ["eating disorders", "disordered eating", "anorexia", "bulimia", "binge eating", "restricting food", "purging", "dieting", "ed"]
   - id: mental-health.body-dysmorphia
     domain: mental-health
     label: Body dysmorphia or dysphoria
@@ -441,7 +455,7 @@ warnings:
     domain: mental-health
     label: Psychiatric hospitalization
     description: Inpatient mental health treatment, asylums, or involuntary commitment.
-    aliases: ["mental institution", "asylum", "psych ward", "psychiatric hospital", "involuntary commitment", "electro-therapy"]
+    aliases: ["mental institution", "asylum", "psych ward", "psychiatric hospital", "involuntary commitment", "forced institutionalisation", "forced institutionalization", "electro-therapy"]
   - id: mental-health.ocd
     domain: mental-health
     label: OCD
@@ -486,7 +500,7 @@ warnings:
     domain: mental-health
     label: Loss of autonomy
     description: Severe loss of bodily, mental, or personal agency and freedom.
-    aliases: ["loss of control", "mind control", "loss of agency"]
+    aliases: ["loss of control", "mind control", "loss of agency", "denial of bodily autonomy", "bodily autonomy"]
 
   # =========================================================================
   # 6. death-grief
@@ -507,13 +521,13 @@ warnings:
     parent: death-grief.death
     label: Death of a parent
     description: Death of a mother, father, or parental guardian.
-    aliases: ["parent death", "parents dying", "death of a mother", "death of a father", "dead parent", "parental death"]
+    aliases: ["parent death", "death of parent", "death of parents", "parents dying", "past death of a parent/s", "death of a mother", "death of a father", "dead parent", "parental death"]
   - id: death-grief.loved-one-death
     domain: death-grief
     parent: death-grief.death
     label: Death of a loved one
     description: Death of a spouse, partner, grandparent, or close loved one.
-    aliases: ["death of a partner", "death of a spouse", "death of a grandparent", "widowhood"]
+    aliases: ["death of a partner", "death of a spouse", "death of a grandparent", "death of a family member", "familial death", "widowhood"]
   - id: death-grief.major-character-death
     domain: death-grief
     parent: death-grief.death
@@ -553,7 +567,7 @@ warnings:
     domain: substance
     label: Alcohol abuse
     description: Alcoholism, heavy drinking, or alcohol-related harm.
-    aliases: ["alcoholism", "alcohol", "alcohol consumption", "binge drinking", "alcoholic parent", "drunkenness"]
+    aliases: ["alcoholism", "alcohol", "alcohol use", "alcohol consumption", "drinking", "binge drinking", "alcoholic parent", "drunkenness"]
   - id: substance.drug-abuse
     domain: substance
     label: Drug abuse
@@ -568,7 +582,7 @@ warnings:
     domain: substance
     label: Drugging or spiking
     description: Surreptitiously drugging someone or spiking a drink.
-    aliases: ["drugged", "drink spiking", "spiked drink", "date rape drug", "sedation without consent"]
+    aliases: ["drugging", "drugged", "drink spiking", "spiked drink", "date rape drug", "sedation without consent"]
   - id: substance.overdose
     domain: substance
     label: Overdose
@@ -579,6 +593,11 @@ warnings:
     label: Underage substance use
     description: Alcohol, tobacco, or drug use by minors.
     aliases: ["underage drinking", "underage drug use", "underage alcohol use", "teen drinking", "teen drug use"]
+  - id: substance.smoking
+    domain: substance
+    label: Smoking or tobacco
+    description: Depictions of smoking, tobacco, or vaping.
+    aliases: ["smoking", "tobacco", "cigarettes", "vaping", "on page smoking"]
 
   # =========================================================================
   # 8. medical
@@ -587,7 +606,7 @@ warnings:
     domain: medical
     label: Body horror
     description: Grotesque bodily transformation, decay, infestation, or mutilation.
-    aliases: ["visceral horror", "flesh horror", "parasites"]
+    aliases: ["visceral horror", "flesh horror", "parasites", "maggots"]
   - id: medical.amputation-dismemberment
     domain: medical
     label: Amputation or dismemberment
@@ -602,7 +621,7 @@ warnings:
     domain: medical
     label: Mutilation
     description: Severe disfigurement, genital mutilation, or deliberate bodily mutilation.
-    aliases: ["genital mutilation", "scars", "disfigurement", "body modification"]
+    aliases: ["genital mutilation", "castration", "scars", "disfigurement", "body modification"]
   - id: medical.cannibalism
     domain: medical
     label: Cannibalism
@@ -657,7 +676,12 @@ warnings:
     domain: medical
     label: Hospitalization
     description: Emergency rooms, ICUs, hospital stays, or medical trauma.
-    aliases: ["hospital", "hospital scenes", "medical trauma", "icu", "anaphylaxis", "severe allergy"]
+    aliases: ["hospital", "hospitalisation", "hospital scenes", "medical trauma", "icu", "anaphylaxis", "severe allergy"]
+  - id: medical.illness-injury
+    domain: medical
+    label: Physical illness or injury
+    description: General physical illness, disease, injury, or medical violence.
+    aliases: ["illness", "injury", "diseases", "disease", "medical violence"]
   - id: medical.surgery
     domain: medical
     label: Surgery
@@ -702,6 +726,11 @@ warnings:
   # =========================================================================
   # 9. pregnancy
   # =========================================================================
+  - id: pregnancy.pregnancy
+    domain: pregnancy
+    label: Pregnancy
+    description: Pregnancy themes, risks, or complications.
+    aliases: ["pregnant", "pregnancy complications", "pregnancy risks", "pregnancy risks/complications"]
   - id: pregnancy.miscarriage
     domain: pregnancy
     label: Miscarriage
@@ -726,7 +755,7 @@ warnings:
     domain: pregnancy
     label: Childbirth
     description: Graphic or traumatic labor and delivery scenes.
-    aliases: ["labor", "delivery", "traumatic birth", "c-section", "postpartum"]
+    aliases: ["birth", "premature birth", "pre-mature birth", "labor", "delivery", "traumatic birth", "c-section", "postpartum"]
   - id: pregnancy.involuntary-pregnancy
     domain: pregnancy
     label: Involuntary pregnancy
@@ -760,7 +789,7 @@ warnings:
     domain: discrimination
     label: Racism
     description: Racial prejudice, discrimination, or systemic racism.
-    aliases: ["racial prejudice", "systemic racism", "anti-black racism", "xenophobia", "microaggressions"]
+    aliases: ["racial prejudice", "systemic racism", "institutional racism", "environmental racism", "anti-black racism", "xenophobia", "microaggressions"]
   - id: discrimination.white-supremacy
     domain: discrimination
     parent: discrimination.racism
@@ -781,7 +810,7 @@ warnings:
     domain: discrimination
     label: Homophobia
     description: Prejudice, hostility, or discrimination against LGBTQ+ people.
-    aliases: ["queerphobia", "lesbophobia", "biphobia", "aphobia", "arophobia", "anti-lgbtq"]
+    aliases: ["queerphobia", "lesbophobia", "lesbiphobia", "biphobia", "aphobia", "arophobia", "anti-lgbtq"]
   - id: discrimination.transphobia
     domain: discrimination
     label: Transphobia
@@ -803,7 +832,7 @@ warnings:
     domain: discrimination
     label: Outing
     description: Disclosing someone's sexual orientation or gender identity without consent.
-    aliases: ["forced outing", "outed"]
+    aliases: ["forced outing", "outed", "outing of queer characters"]
   - id: discrimination.conversion-therapy
     domain: discrimination
     label: Conversion therapy
@@ -823,7 +852,7 @@ warnings:
     domain: discrimination
     label: Fatphobia or body shaming
     description: Weight stigma, fat jokes, or shaming of body size.
-    aliases: ["fatphobia", "body shaming", "body-shaming", "fat jokes", "weight stigma", "weight loss talk"]
+    aliases: ["fatphobia", "fat shaming", "body shaming", "body-shaming", "fat jokes", "weight stigma", "weight loss talk"]
   - id: discrimination.classism
     domain: discrimination
     label: Classism
@@ -843,12 +872,12 @@ warnings:
     domain: discrimination
     label: Hate crimes
     description: Crimes motivated by bias against a protected identity group.
-    aliases: ["hate crime", "bias crime", "hate speech"]
+    aliases: ["hate crime", "bias crime", "hate speech", "targeted violence"]
   - id: discrimination.slurs
     domain: discrimination
     label: Slurs
     description: Use of racial, homophobic, ableist, or other derogatory slurs.
-    aliases: ["racial slurs", "homophobic slurs", "transphobic slurs", "ableist slurs", "derogatory language", "swearing", "profanity"]
+    aliases: ["racial slurs", "racist slurs", "homophobic slurs", "transphobic slurs", "transphobic language", "ableist slurs", "derogatory language", "swearing", "profanity"]
   - id: discrimination.religious-persecution
     domain: discrimination
     label: Religious persecution
@@ -879,6 +908,16 @@ warnings:
     label: Disownment
     description: Being cut off or cast out by family or community.
     aliases: ["disowned", "estrangement", "shunning"]
+  - id: discrimination.ageism
+    domain: discrimination
+    label: Ageism
+    description: Prejudice or discrimination based on age.
+    aliases: ["age discrimination"]
+  - id: discrimination.interphobia
+    domain: discrimination
+    label: Interphobia
+    description: Prejudice, discrimination, or mistreatment directed at intersex people.
+    aliases: ["intersexism", "anti-intersex"]
 
   # =========================================================================
   # 11. war
@@ -907,7 +946,7 @@ warnings:
     domain: war
     label: Colonialism
     description: Imperial conquest, occupation, or colonial oppression.
-    aliases: ["imperialism", "colonization", "occupation"]
+    aliases: ["imperialism", "colonization", "colonisation", "occupation"]
   - id: war.terrorism
     domain: war
     label: Terrorism
@@ -991,7 +1030,7 @@ warnings:
     domain: disasters-phobias
     label: Snakes
     description: Prominent snakes, snakebites, or ophidiophobia triggers.
-    aliases: ["snake", "ophidiophobia", "snakebite"]
+    aliases: ["snake", "ophidiophobia", "snakebite", "snake bites"]
   - id: disasters-phobias.clowns
     domain: disasters-phobias
     label: Clowns
@@ -1002,6 +1041,11 @@ warnings:
     label: Ghosts or demonic possession
     description: Hauntings, spirits, exorcisms, or possession.
     aliases: ["ghosts", "haunting", "demonic possession", "exorcism", "demons"]
+  - id: disasters-phobias.occult
+    domain: disasters-phobias
+    label: Occult or dark magic
+    description: Occult rituals, dark magic, or witchcraft horror themes.
+    aliases: ["occult", "witchcraft horror", "satanism", "black magic"]
   - id: disasters-phobias.flashing-lights
     domain: disasters-phobias
     label: Flashing lights or strobe effects

@@ -130,3 +130,25 @@ verified_none: true
 		t.Fatalf("Calm Essay status = %q, want verified_none", calm.WarningStatus)
 	}
 }
+
+func TestSlashComboFallback(t *testing.T) {
+	t.Parallel()
+	idx, err := taxonomy.Load(filepath.Join("..", "..", "taxonomy", "taxonomy.yaml"))
+	if err != nil {
+		t.Fatalf("load taxonomy: %v", err)
+	}
+
+	got := resolveWarningWithSlashFallback(idx, "Murder/Death")
+	if len(got) != 2 || got[0].ID != "violence.murder" || got[1].ID != "death-grief.death" {
+		t.Fatalf("Murder/Death = %+v, want [violence.murder death-grief.death]", got)
+	}
+
+	got2 := resolveWarningWithSlashFallback(idx, "Homophobia/Lesbiphobia")
+	if len(got2) != 1 || got2[0].ID != "discrimination.homophobia" {
+		t.Fatalf("Homophobia/Lesbiphobia = %+v, want [discrimination.homophobia]", got2)
+	}
+
+	if got3 := resolveWarningWithSlashFallback(idx, "foo/bar"); len(got3) != 0 {
+		t.Fatalf("foo/bar = %+v, want empty", got3)
+	}
+}

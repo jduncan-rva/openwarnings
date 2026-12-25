@@ -20,7 +20,7 @@ const (
 	DefaultUserAgent = "openwarnings-fetcher/0.1 (+https://github.com/jduncan-rva/openwarnings)"
 	DefaultDelay     = 3500 * time.Millisecond
 	MinDelay         = 1000 * time.Millisecond
-	BatchSize        = 50
+	BatchSize        = 25
 )
 
 type FetchOptions struct {
@@ -76,7 +76,7 @@ func NewClient(opts FetchOptions) *Client {
 	}
 	hc := opts.HTTPClient
 	if hc == nil {
-		hc = &http.Client{Timeout: 30 * time.Second}
+		hc = &http.Client{Timeout: 60 * time.Second}
 	}
 	return &Client{
 		apiURL:     apiURL,
@@ -125,6 +125,17 @@ func (c *Client) getJSON(ctx context.Context, params url.Values, out any) error 
 		return fmt.Errorf("decode response %s: %w", u, err)
 	}
 	return nil
+}
+
+// CachedPage stores the raw MediaWiki snapshot for a validated BookTriggerWarnings
+// page in the local cache so parser and taxonomy iterations require zero re-fetches.
+type CachedPage struct {
+	PageID          int    `json:"page_id"`
+	Title           string `json:"title"`
+	SourceRev       string `json:"source_rev"`
+	SourceUpdatedAt string `json:"source_updated_at"`
+	IngestedAt      string `json:"ingested_at"`
+	Wikitext        string `json:"wikitext"`
 }
 
 // Fetch downloads BookTriggerWarnings pages strictly from Category:Books (or
@@ -189,13 +200,20 @@ func Fetch(ctx context.Context, opts FetchOptions) (FetchResult, error) {
 				res.Rejected++
 				continue
 			}
-			rec, ok := ParseWikitext(p.pageID, p.title, strconv.Itoa(p.revID), p.timestamp, now, p.content)
-			if !ok {
+			if _, ok := ParseWikitext(p.pageID, p.title, strconv.Itoa(p.revID), p.timestamp, now, p.content); !ok {
 				res.Rejected++
 				continue
 			}
 			res.ParsedOK++
-			data, err := json.MarshalIndent(rec, "", "  ")
+			cached := CachedPage{
+				PageID:          p.pageID,
+				Title:           p.title,
+				SourceRev:       strconv.Itoa(p.revID),
+				SourceUpdatedAt: p.timestamp,
+				IngestedAt:      now,
+				Wikitext:        p.content,
+			}
+			data, err := json.MarshalIndent(cached, "", "  ")
 			if err != nil {
 				return res, fmt.Errorf("marshal page %d: %w", p.pageID, err)
 			}
@@ -415,7 +433,9 @@ func saveState(path string, s FetchState) error {
 	return os.WriteFile(path, append(data, '\n'), 0o644)
 }
 
-// LoadCachedRecords reads all parsed BTW JSON records from <cacheDir>/pages.
+// LoadCachedRecords reads cached BTW snapshots from <cacheDir>/pages.
+// Raw CachedPage entries (with wikitext) are parsed on load; legacy pre-parsed
+// RawRecord entries remain supported for backward compatibility and tests.
 func LoadCachedRecords(cacheDir string) ([]RawRecord, error) {
 	pagesDir := filepath.Join(cacheDir, "pages")
 	entries, err := os.ReadDir(pagesDir)
@@ -433,6 +453,13 @@ func LoadCachedRecords(cacheDir string) ([]RawRecord, error) {
 		data, err := os.ReadFile(filepath.Join(pagesDir, entry.Name()))
 		if err != nil {
 			return nil, fmt.Errorf("read btw record %s: %w", entry.Name(), err)
+		}
+		var cp CachedPage
+		if err := json.Unmarshal(data, &cp); err == nil && cp.Wikitext != "" {
+			if r, ok := ParseWikitext(cp.PageID, cp.Title, cp.SourceRev, cp.SourceUpdatedAt, cp.IngestedAt, cp.Wikitext); ok {
+				recs = append(recs, r)
+			}
+			continue
 		}
 		var r RawRecord
 		if err := json.Unmarshal(data, &r); err != nil {

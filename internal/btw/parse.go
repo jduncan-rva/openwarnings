@@ -35,21 +35,52 @@ type RawRecord struct {
 }
 
 var (
-	infoBoxFieldRE  = regexp.MustCompile(`(?m)^\s*\|\s*([a-zA-Z0-9_]+)\s*=\s*(.*?)\s*$`)
-	yearRE          = regexp.MustCompile(`\b(1[5-9]\d{2}|20\d{2})\b`)
-	wikiLinkRE      = regexp.MustCompile(`\[\[([^\]|]+)(?:\|([^\]]+))?\]\]`)
-	extLinkRE       = regexp.MustCompile(`\[https?://[^\s\]]+(?:\s+([^\]]+))?\]`)
-	htmlTagRE       = regexp.MustCompile(`<[^>]+>`)
-	refTagRE        = regexp.MustCompile(`(?is)<ref[^>]*>.*?</ref>|<ref[^>]*/?>`)
-	commentRE       = regexp.MustCompile(`(?s)<!--.*?-->`)
-	blockquoteRE    = regexp.MustCompile(`(?is)<blockquote[^>]*>(.*?)</blockquote>`)
-	boldItalicRE    = regexp.MustCompile(`'{2,5}`)
-	parenRE         = regexp.MustCompile(`\(([^)]*)\)`)
-	headingTWRE     = regexp.MustCompile(`(?im)^==\s*(?:trigger|content)\s+warnings?\s*==\s*$`)
-	nextH2RE        = regexp.MustCompile(`(?m)^==[^=]`)
-	authorBlockRE   = regexp.MustCompile(`(?im)^===\s*author[- ]provided.*===\s*$`)
-	spoilerMarkerRE = regexp.MustCompile(`(?i)\bspoiler`)
-	emptyTWRE       = regexp.MustCompile(`(?i)(no\s+(?:trigger|content)\s+warnings?\s+have\s+been\s+added|click\s+on\s+the\s+edit\s+button|none\s+added\s+yet|n/?a\b)`)
+	infoBoxFieldRE     = regexp.MustCompile(`(?m)^\s*\|\s*([a-zA-Z0-9_]+)\s*=\s*(.*?)\s*$`)
+	yearRE             = regexp.MustCompile(`\b(1[5-9]\d{2}|20\d{2})\b`)
+	wikiLinkRE         = regexp.MustCompile(`\[\[([^\]|]+)(?:\|([^\]]+))?\]\]`)
+	extLinkRE          = regexp.MustCompile(`\[https?://[^\s\]]+(?:\s+([^\]]+))?\]`)
+	collapsibleDivRE   = regexp.MustCompile(`(?is)<div[^>]*mw-collapsible[^>]*>(.*?)</div>`)
+	collapsibleUnclRE  = regexp.MustCompile(`(?im)<div[^>]*mw-collapsible[^>]*>.*$`)
+	htmlTagRE          = regexp.MustCompile(`<[^>]+>`)
+	refTagRE           = regexp.MustCompile(`(?is)<ref[^>]*>.*?</ref>|<ref[^>]*/?>`)
+	commentRE          = regexp.MustCompile(`(?s)<!--.*?-->`)
+	blockquoteRE       = regexp.MustCompile(`(?is)<blockquote[^>]*>(.*?)</?blockquote>`)
+	boldItalicRE       = regexp.MustCompile(`'{2,5}`)
+	parenRE            = regexp.MustCompile(`\(([^)]*)\)`)
+	spacedDashRE       = regexp.MustCompile(`\s+[-–—]\s+`)
+	headingTWRE        = regexp.MustCompile(`(?im)^==\s*(?:trigger|content)\s+warnings?\s*==\s*$`)
+	nextH2RE           = regexp.MustCompile(`(?m)^==[^=]`)
+	authorBlockRE      = regexp.MustCompile(`(?im)^===\s*author[- ]provided.*===\s*$`)
+	spoilerMarkerRE    = regexp.MustCompile(`(?i)\bspoiler`)
+	emptyTWRE          = regexp.MustCompile(`(?i)(no\s+(?:trigger|content)\s+warnings?\s+have\s+been\s+added|click\s+on\s+the\s+edit\s+button|none\s+added\s+yet|n/?a\b)`)
+	proseStartPrefixes = []string{
+		"this book",
+		"this story",
+		"this novel",
+		"the two main",
+		"if you ",
+		"please ",
+		"happy reading",
+		"xx-",
+		"content warning",
+		"trigger warning",
+		"there may be",
+		"to view more details",
+	}
+	leadingQualifiers = []struct {
+		prefix string
+		sev    string
+	}{
+		{"references to ", model.SeverityMinor},
+		{"reference to ", model.SeverityMinor},
+		{"mentions of ", model.SeverityMinor},
+		{"mention of ", model.SeverityMinor},
+		{"themes of ", ""},
+		{"brief ", model.SeverityMinor},
+		{"minor ", model.SeverityMinor},
+		{"mild ", model.SeverityMinor},
+		{"past ", ""},
+	}
 )
 
 // ParseWikitext extracts strictly factual book metadata and warning labels from
@@ -239,13 +270,71 @@ func parseBlockquoteWarnings(block string) []RawWarning {
 			}
 			line = remainder
 		}
-		for _, piece := range splitBulletLine(line) {
+		if isProseLine(line) {
+			continue
+		}
+		for _, piece := range splitBlockquoteItems(line) {
 			if w, ok := cleanWarningItem(piece, severity, false); ok {
 				out = append(out, w)
 			}
 		}
 	}
 	return out
+}
+
+func isProseLine(line string) bool {
+	cleaned := strings.TrimSpace(cleanWikiText(line))
+	if cleaned == "" {
+		return true
+	}
+	lower := strings.ToLower(cleaned)
+	for _, prefix := range proseStartPrefixes {
+		if strings.HasPrefix(lower, prefix) {
+			return true
+		}
+	}
+	if strings.HasSuffix(cleaned, "!") {
+		return true
+	}
+	if strings.Contains(cleaned, ". ") || strings.Contains(cleaned, "! ") || strings.Contains(cleaned, "? ") {
+		return true
+	}
+	return false
+}
+
+func splitBlockquoteItems(line string) []string {
+	line = strings.ReplaceAll(line, "<br/>", "•")
+	line = strings.ReplaceAll(line, "<br />", "•")
+	line = strings.ReplaceAll(line, "<br>", "•")
+	line = strings.TrimLeft(line, "* \t")
+	if strings.ContainsAny(line, "•·") {
+		line = strings.ReplaceAll(line, "·", "•")
+		return strings.Split(line, "•")
+	}
+	if strings.Count(line, ",") >= 2 {
+		parts := strings.Split(line, ",")
+		out := make([]string, 0, len(parts)+1)
+		for i, p := range parts {
+			p = strings.TrimSpace(p)
+			if p == "" {
+				continue
+			}
+			if i == len(parts)-1 {
+				// Handle trailing "X and Y" in comma-separated lists.
+				if strings.HasPrefix(strings.ToLower(p), "and ") {
+					p = strings.TrimSpace(p[4:])
+				} else if idx := strings.LastIndex(strings.ToLower(p), " and "); idx > 0 {
+					out = append(out, strings.TrimSpace(p[:idx]))
+					p = strings.TrimSpace(p[idx+5:])
+				}
+			}
+			if p != "" {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	return []string{line}
 }
 
 func parseSeverityHeading(line string) (string, bool) {
@@ -292,16 +381,31 @@ func splitBulletLine(line string) []string {
 }
 
 func cleanWarningItem(raw, defaultSev string, defaultSpoiler bool) (RawWarning, bool) {
-	s := cleanWikiText(raw)
-	if s == "" || emptyTWRE.MatchString(s) {
-		return RawWarning{}, false
-	}
-
 	severity := defaultSev
 	if severity == "" {
 		severity = model.SeverityUnknown
 	}
 	spoiler := defaultSpoiler
+
+	// Strip MediaWiki collapsible spoiler divs completely BEFORE stripping HTML tags
+	// so hidden detail prose never leaks into the distilled warning label.
+	raw = collapsibleDivRE.ReplaceAllStringFunc(raw, func(m string) string {
+		if spoilerMarkerRE.MatchString(m) {
+			spoiler = true
+		}
+		return " "
+	})
+	raw = collapsibleUnclRE.ReplaceAllStringFunc(raw, func(m string) string {
+		if spoilerMarkerRE.MatchString(m) {
+			spoiler = true
+		}
+		return " "
+	})
+
+	s := cleanWikiText(raw)
+	if s == "" || emptyTWRE.MatchString(s) {
+		return RawWarning{}, false
+	}
 
 	// Inspect parenthetical content for severity or spoiler hints, then strip it
 	// completely so no plot-detail prose leaks into the distilled dataset.
@@ -324,6 +428,32 @@ func cleanWarningItem(raw, defaultSev string, defaultSpoiler bool) (RawWarning, 
 	s = parenRE.ReplaceAllString(s, "")
 	if spoilerMarkerRE.MatchString(s) {
 		spoiler = true
+	}
+
+	// Strip spaced-dash explanations (e.g., "Racism - Targeted at ...") without
+	// breaking hyphenated words like "Self-harm" or "Slut-shaming".
+	if loc := spacedDashRE.FindStringIndex(s); loc != nil {
+		left := strings.TrimSpace(s[:loc[0]])
+		if left != "" {
+			s = left
+		}
+	}
+
+	s = strings.TrimSpace(strings.Trim(s, "*•·-:;,. \t"))
+	// Strip leading qualifier phrases (iteratively for combinations like "past minor ...").
+	for changed := true; changed; {
+		changed = false
+		lower := strings.ToLower(s)
+		for _, q := range leadingQualifiers {
+			if strings.HasPrefix(lower, q.prefix) {
+				if q.sev != "" && severity == model.SeverityUnknown {
+					severity = q.sev
+				}
+				s = strings.TrimSpace(s[len(q.prefix):])
+				changed = true
+				break
+			}
+		}
 	}
 	s = strings.TrimSpace(strings.Trim(s, "*•·-:;,. \t"))
 	if s == "" || len(s) > 100 || emptyTWRE.MatchString(s) {

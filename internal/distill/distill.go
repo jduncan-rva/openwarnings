@@ -303,8 +303,8 @@ func Run(opts Options) (Result, error) {
 		b.work.Sources[btw.SourceID] = meta
 
 		for _, rw := range rec.Warnings {
-			w, ok := opts.Taxonomy.Resolve(rw.Label)
-			if !ok {
+			resolved := resolveWarningWithSlashFallback(opts.Taxonomy, rw.Label)
+			if len(resolved) == 0 {
 				key := model.NormalizeText(rw.Label)
 				if key != "" {
 					entry, exists := unmapped[key]
@@ -323,16 +323,18 @@ func Run(opts Options) (Result, error) {
 			if sev == "" {
 				sev = model.SeverityUnknown
 			}
-			b.work.Assertions = append(b.work.Assertions, model.Assertion{
-				WarningID:       w.ID,
-				SourceID:        btw.SourceID,
-				Severity:        sev,
-				Spoiler:         rw.Spoiler,
-				SourceURL:       rec.SourceURL,
-				SourceRev:       rec.SourceRev,
-				SourceUpdatedAt: rec.SourceUpdatedAt,
-				IngestedAt:      ingestedAt,
-			})
+			for _, w := range resolved {
+				b.work.Assertions = append(b.work.Assertions, model.Assertion{
+					WarningID:       w.ID,
+					SourceID:        btw.SourceID,
+					Severity:        sev,
+					Spoiler:         rw.Spoiler,
+					SourceURL:       rec.SourceURL,
+					SourceRev:       rec.SourceRev,
+					SourceUpdatedAt: rec.SourceUpdatedAt,
+					IngestedAt:      ingestedAt,
+				})
+			}
 		}
 	}
 
@@ -384,6 +386,24 @@ func Run(opts Options) (Result, error) {
 	}
 
 	return res, nil
+}
+
+func resolveWarningWithSlashFallback(idx *taxonomy.Index, raw string) []taxonomy.Warning {
+	if w, ok := idx.Resolve(raw); ok {
+		return []taxonomy.Warning{w}
+	}
+	if !strings.Contains(raw, "/") {
+		return nil
+	}
+	seen := make(map[string]bool)
+	var out []taxonomy.Warning
+	for _, part := range strings.Split(raw, "/") {
+		if w, ok := idx.Resolve(strings.TrimSpace(part)); ok && !seen[w.ID] {
+			seen[w.ID] = true
+			out = append(out, w)
+		}
+	}
+	return out
 }
 
 func rollupAssertions(assertions []model.Assertion, fallbackTS string) ([]model.WarningRollup, string) {

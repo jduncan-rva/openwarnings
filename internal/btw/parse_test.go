@@ -126,4 +126,138 @@ racism • classism
 			t.Fatal("expected spam page to be rejected")
 		}
 	})
+
+	t.Run("collapsible spoiler divs closed and unclosed stripped", func(t *testing.T) {
+		t.Parallel()
+		wiki := `{{InfoBox
+| title = Act Your Age
+| author = Talia Hibbert
+}}
+==Trigger Warnings==
+To view more details about a given item, click the "Expand" button beside it. Please note that these details may include spoilers.
+*Ableism <div class="mw-collapsible mw-collapsed">Inclusion of the r-word in a non-derogatory manner</div>
+*Car accident <div class="mw-collapsible mw-collapsed">A character is hit by a car<div>
+*Death <div class="mw-collapsible mw-collapsed">Spoiler: major twist in chapter 10</div>`
+		rec, ok := ParseWikitext(13333, "Act Your Age", "1", "2026-01-01T00:00:00Z", "2026-12-24T00:00:00Z", wiki)
+		if !ok {
+			t.Fatal("expected valid book record")
+		}
+		if len(rec.Warnings) != 3 {
+			t.Fatalf("got %d warnings: %+v", len(rec.Warnings), rec.Warnings)
+		}
+		if rec.Warnings[0].Label != "Ableism" || rec.Warnings[0].Spoiler {
+			t.Errorf("Ableism = %+v, want clean label + spoiler=false", rec.Warnings[0])
+		}
+		if rec.Warnings[1].Label != "Car accident" || rec.Warnings[1].Spoiler {
+			t.Errorf("Car accident = %+v, want clean label + spoiler=false", rec.Warnings[1])
+		}
+		if rec.Warnings[2].Label != "Death" || !rec.Warnings[2].Spoiler {
+			t.Errorf("Death = %+v, want clean label + spoiler=true", rec.Warnings[2])
+		}
+	})
+
+	t.Run("spaced dash suffix stripped without breaking hyphens", func(t *testing.T) {
+		t.Parallel()
+		wiki := `{{InfoBox
+| title = Dash Test
+| author = Author
+}}
+==Trigger Warnings==
+* Racism - Targeted at Mexicans and Hispanics.
+* Self-harm
+* Slut-shaming – brief mention`
+		rec, ok := ParseWikitext(10, "Dash Test", "1", "2026-01-01T00:00:00Z", "2026-12-24T00:00:00Z", wiki)
+		if !ok {
+			t.Fatal("expected valid book record")
+		}
+		want := []string{"Racism", "Self-harm", "Slut-shaming"}
+		if len(rec.Warnings) != len(want) {
+			t.Fatalf("got %+v, want %v", rec.Warnings, want)
+		}
+		for i, label := range want {
+			if rec.Warnings[i].Label != label {
+				t.Errorf("warning[%d] = %q, want %q", i, rec.Warnings[i].Label, label)
+			}
+		}
+	})
+
+	t.Run("comma-separated author blockquote", func(t *testing.T) {
+		t.Parallel()
+		wiki := `{{InfoBox
+| title = The Affair of the Mysterious Letter
+| author = Alexis Hall
+}}
+==Trigger Warnings==
+===Author-Provided Warnings===
+The following content warnings are listed on the [https://example.com author's website]:
+<blockquote>
+Violence, threats of violence, guns, imprisonment, and smoking
+<blockquote>
+==Tropes==`
+		rec, ok := ParseWikitext(17261, "The Affair of the Mysterious Letter by Alexis Hall", "1", "2026-01-01T00:00:00Z", "2026-12-24T00:00:00Z", wiki)
+		if !ok {
+			t.Fatal("expected valid book record")
+		}
+		want := []string{"Violence", "threats of violence", "guns", "imprisonment", "smoking"}
+		if len(rec.Warnings) != len(want) {
+			t.Fatalf("got %d warnings: %+v", len(rec.Warnings), rec.Warnings)
+		}
+		for i, label := range want {
+			if rec.Warnings[i].Label != label {
+				t.Errorf("warning[%d] = %q, want %q", i, rec.Warnings[i].Label, label)
+			}
+		}
+	})
+
+	t.Run("prose author letter blockquote skipped", func(t *testing.T) {
+		t.Parallel()
+		wiki := `{{InfoBox
+| title = Absolution
+| author = Author
+}}
+==Trigger Warnings==
+===Author-Provided Warnings===
+<blockquote>
+This story is meant to take you out of your comfort zone. There may be topics you find offensive.<br>
+The two main characters are toxic to each other. These are not morally gray individuals.<br>
+If you are not okay with dark themes, skip this book.<br>
+Happy reading!<br>
+xx- Stevie and LP
+</blockquote>`
+		rec, ok := ParseWikitext(26084, "Absolution", "1", "2026-01-01T00:00:00Z", "2026-12-24T00:00:00Z", wiki)
+		if !ok {
+			t.Fatal("expected valid book record")
+		}
+		if len(rec.Warnings) != 0 {
+			t.Fatalf("expected prose letter to yield 0 warnings, got %+v", rec.Warnings)
+		}
+	})
+
+	t.Run("leading qualifiers stripped with severity inference", func(t *testing.T) {
+		t.Parallel()
+		wiki := `{{InfoBox
+| title = Qualifier Test
+| author = Author
+}}
+==Trigger Warnings==
+* brief violence
+* references to infidelity
+* past child abuse`
+		rec, ok := ParseWikitext(11, "Qualifier Test", "1", "2026-01-01T00:00:00Z", "2026-12-24T00:00:00Z", wiki)
+		if !ok {
+			t.Fatal("expected valid book record")
+		}
+		if len(rec.Warnings) != 3 {
+			t.Fatalf("got %+v", rec.Warnings)
+		}
+		if rec.Warnings[0].Label != "violence" || rec.Warnings[0].Severity != model.SeverityMinor {
+			t.Errorf("got %+v", rec.Warnings[0])
+		}
+		if rec.Warnings[1].Label != "infidelity" || rec.Warnings[1].Severity != model.SeverityMinor {
+			t.Errorf("got %+v", rec.Warnings[1])
+		}
+		if rec.Warnings[2].Label != "child abuse" || rec.Warnings[2].Severity != model.SeverityUnknown {
+			t.Errorf("got %+v", rec.Warnings[2])
+		}
+	})
 }
