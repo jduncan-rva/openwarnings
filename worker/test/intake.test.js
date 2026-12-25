@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -321,7 +321,7 @@ test("GitHub client handles new PR, existing file merge, and taxonomy-only issue
   assert.equal(issueResult.issue_number, 99);
 });
 
-test("YAML serialization safely escapes metacharacters and passes openwarnings validate", async () => {
+test("YAML serialization safely escapes metacharacters and passes openwarnings validate", async (t) => {
   const firstWarning = taxonomyData.warnings.find((w) => !w.deprecated).id;
   const sub = (
     await validateSubmission(
@@ -349,7 +349,13 @@ test("YAML serialization safely escapes metacharacters and passes openwarnings v
   assert.equal(parsed.warnings[0].spoiler, true);
   assert.equal(parsed.warnings[0].note, 'Quote: "watch out" — line 1\nline 2 # not a comment');
 
-  // Cross-validate against the real Go CLI validator.
+  // Cross-validate against the real Go CLI validator when Go is available.
+  const goCheck = spawnSync("go", ["version"], { stdio: "ignore" });
+  if (goCheck.error?.code === "ENOENT") {
+    t.diagnostic("go not on PATH; skipping openwarnings CLI cross-validation");
+    return;
+  }
+
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ow-worker-yaml-"));
   try {
     const bookDir = path.join(tmpDir, "books");
