@@ -152,7 +152,7 @@
           <p class="ow-muted">Uncompressed <code>openwarnings.sqlite</code> and <code>works.jsonl</code> may also be listed in <code>manifest.json</code>. Never expect or ship pipeline internals such as <code>.cache/</code> or <code>unmapped_report.json</code>.</p>
 
           <h3 id="verify-sha256">Verify SHA-256 checksums before use</h3>
-          <p>Always download <code>manifest.json</code> first, verify every artifact's SHA-256 digest and byte size against <code>manifest.artifacts[]</code>, and swap verified files into place atomically. Here is an example <code>manifest.json</code> matching <code>schema/manifest.schema.json</code>:</p>
+          <p>Always download <code>manifest.json</code> first, verify every artifact's SHA-256 digest and byte size against <code>manifest.artifacts[]</code>, and swap verified files into place atomically. Here is the <code>manifest.json</code> shape matching <code>schema/manifest.schema.json</code> (v0.1 taxonomy ships 12 domains and 193 canonical warnings; exact release counts and byte sizes vary per build):</p>
 
           <pre><code>{
   "version": "0.1.0",
@@ -163,14 +163,14 @@
   "counts": {
     "domains": 12,
     "taxonomy_warnings": 193,
-    "works": 10500,
-    "warnings": 42000,
-    "assertions": 48000,
-    "verified_none": 120
+    "works": "&lt;integer&gt;",
+    "warnings": "&lt;integer&gt;",
+    "assertions": "&lt;integer&gt;",
+    "verified_none": "&lt;integer&gt;"
   },
   "artifacts": [
-    { "name": "taxonomy.json", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": 66877 },
-    { "name": "openwarnings.sqlite.gz", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": 4194304 }
+    { "name": "taxonomy.json", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": "&lt;bytes&gt;" },
+    { "name": "openwarnings.sqlite.gz", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": "&lt;bytes&gt;" }
   ]
 }</code></pre>
 
@@ -260,7 +260,7 @@ async function verifyArtifact(manifest, name, dir = ".") {
           <p>Other v0.1 identifier namespaces stored in <code>work_identifiers</code> include <code>wikidata</code> (e.g. <code>Q41542</code>) and <code>asin</code>. For books, OpenWarnings derives canonical work IDs in fixed precedence order: <code>openlibrary_work</code> (<code>ow:book:ol:&lt;id&gt;</code>), then <code>wikidata</code> (<code>ow:book:wd:&lt;qid&gt;</code>), then <code>isbn13</code> (<code>ow:book:isbn13:&lt;isbn13&gt;</code>), and finally <code>ow:book:mk:&lt;first-16-hex-of-sha256(media_type + "\x00" + match_key)&gt;</code>.</p>
 
           <h3 id="match-key-normalization">Match-key normalization</h3>
-          <p>Both the Go pipeline (<code>internal/model</code>) and the intake Worker (<code>worker/src/validate.js</code>) normalize match keys identically:</p>
+          <p>Both the Go pipeline (<code>internal/model</code>) and the intake Worker (<code>worker/src/validate.js</code>) normalize match keys identically. Follow the Go/Worker implementation for exact parity — it also strips <code>_</code>, <code>{</code>, <code>}</code>, and any other character that is not a Unicode letter, digit, or whitespace, beyond the shorter punctuation list in <code>SPEC.md</code> §6:</p>
           <ol>
             <li>Convert text to lowercase Unicode.</li>
             <li>Replace punctuation and separators (<code>'</code>, <code>’</code>, <code>"</code>, <code>:</code>, <code>;</code>, <code>,</code>, <code>.</code>, <code>!</code>, <code>?</code>, <code>(</code>, <code>)</code>, <code>[</code>, <code>]</code>, <code>-</code>, <code>–</code>, <code>—</code>, <code>/</code>, <code>&amp;</code>, <code>_</code>, <code>{</code>, <code>}</code>) and any other non-letter, non-digit, non-space character with spaces.</li>
@@ -421,6 +421,7 @@ LIMIT 20;</code></pre>
         <section aria-labelledby="in-app-submissions">
           <h2 id="in-app-submissions">Enabling in-app submissions</h2>
           <p>Apps can let readers submit new observations or propose taxonomy terms without a GitHub account by talking to the optional Cloudflare Worker intake API (<code>worker/</code>). Discover the base URL dynamically from <code>manifest.json</code> (<code>contribute_url</code>) or the SQLite <code>meta</code> table (<code>key = 'contribute_url'</code>) so your app works cleanly whether or not a deployment hosts an intake endpoint.</p>
+          <p><strong>App-to-server only:</strong> <code>contribute.openwarnings.cc</code> emits no CORS headers and does not handle <code>OPTIONS</code> preflight requests. It cannot be called directly from a browser form or web origin — send requests from a native app or proxy them through your own backend server.</p>
 
           <h3 id="health-check">Check endpoint availability (<code>GET /healthz</code>)</h3>
           <p>Before showing a submit button, query <code>GET /healthz</code> (also supports <code>HEAD</code>). Hide or disable the submission form if <code>contribute_url</code> is absent or <code>accepting_submissions</code> is <code>false</code>:</p>
@@ -508,7 +509,8 @@ LIMIT 20;</code></pre>
 
           <p>At least one of <code>warnings</code>, <code>unmapped_labels</code>, or <code>verified_none: true</code> is required. When a submission contains only <code>unmapped_labels</code> (no canonical <code>warnings</code> and <code>verified_none</code> is false), the Worker opens a <code>taxonomy-proposal</code> GitHub issue instead of a YAML contribution pull request.</p>
 
-          <pre><code>async function submitWarnings(contributeUrl, payload) {
+          <pre><code>// Run from a backend server or native app (no CORS headers for browser origins)
+async function submitWarnings(contributeUrl, payload) {
   const base = contributeUrl.replace(/\/+$/, "");
   const res = await fetch(`${base}/v1/contributions`, {
     method: "POST",
