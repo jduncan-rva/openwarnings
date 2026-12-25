@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenWarnings — Open, spoiler-free content warnings</title>
+  <meta name="description" content="An open, media-agnostic, books-first content-warning specification and CC0 taxonomy with spoiler-free records, severity levels, and honest provenance.">
+  <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/explorer.css">
+  <link rel="stylesheet" href="/assets/css/landing.css">
+  <script src="/assets/js/theme.js" defer></script>
+  <script src="/assets/js/warning-card.js" defer></script>
+  <script type="module" src="/assets/js/explorer.js"></script>
+</head>
+<body>
+  <a class="ow-skip-link" href="#main">Skip to main content</a>
+
+  <header class="ow-header">
+    <div class="ow-container ow-header-inner">
+      <a class="ow-brand" href="/">
+        <svg class="ow-brand-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="var(--ow-brand)"/>
+          <path fill="var(--ow-brand-on)" fill-rule="evenodd" d="M9 6h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm1 3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H10Z"/>
+          <path fill="var(--ow-brand-on)" d="M12 6h8v13l-4-4-4 4V6Z"/>
+        </svg>
+        <span class="ow-wordmark">OpenWarnings</span>
+      </a>
+
+      <div class="ow-header-actions">
+        <nav class="ow-nav" aria-label="Primary">
+          <a class="ow-nav-link" href="/" aria-current="page">Overview</a>
+          <a class="ow-nav-link" href="#explorer">Explorer</a>
+          <a class="ow-nav-link" href="#roles">For apps</a>
+          <a class="ow-nav-link" href="/docs/">Docs</a>
+          <a class="ow-nav-link" href="https://github.com/jduncan-rva/openwarnings">GitHub</a>
+        </nav>
+
+        <button class="ow-btn ow-theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme">
+          <svg class="ow-theme-icon ow-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="ow-theme-icon ow-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span data-theme-label>Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="ow-hero" aria-labelledby="hero-heading">
+      <div class="ow-container ow-hero-grid">
+        <div class="ow-hero-copy">
+          <h1 id="hero-heading">Spoiler-free content warnings with honest provenance.</h1>
+          <p class="ow-lead">Readers deserve to know what a book contains before they begin — without plot twists, vague labels, or guessing whether silence means a work was reviewed. OpenWarnings is an open, shared vocabulary and review-status model built for readers, authors, librarians, and independent apps.</p>
+
+          <div class="ow-hero-actions">
+            <a class="ow-btn ow-btn-primary" href="#explorer">Explore the taxonomy</a>
+            <a class="ow-btn" href="/docs/">Read the docs</a>
+          </div>
+
+          <div class="ow-hero-secondary-links">
+            <a href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">Submit a warning</a>
+            <a href="https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml">Propose a taxonomy term</a>
+          </div>
+
+          <p class="ow-hero-facts">
+            <span class="ow-hero-fact"><strong data-taxonomy-domain-count>12</strong> domains</span>
+            <span class="ow-hero-fact"><strong data-taxonomy-warning-count>193</strong> canonical warnings</span>
+            <span class="ow-hero-fact"><strong>v0.1</strong> books-first</span>
+            <span class="ow-hero-fact"><strong>CC0-1.0</strong> taxonomy</span>
+          </p>
+        </div>
+
+        <div class="ow-wc-stage" data-wc-stage aria-label="Example warning card states">
+          <div class="ow-wc-bar">
+            <div class="ow-wc-tablist" role="tablist" aria-label="Work review states">
+              <button
+                class="ow-wc-tab"
+                type="button"
+                role="tab"
+                id="wc-tab-warnings"
+                aria-selected="true"
+                aria-controls="wc-panel-warnings"
+                tabindex="0"
+              >Warnings recorded</button>
+              <button
+                class="ow-wc-tab"
+                type="button"
+                role="tab"
+                id="wc-tab-verified"
+                aria-selected="false"
+                aria-controls="wc-panel-verified"
+                tabindex="-1"
+              >Reviewed, none found</button>
+              <button
+                class="ow-wc-tab"
+                type="button"
+                role="tab"
+                id="wc-tab-unreviewed"
+                aria-selected="false"
+                aria-controls="wc-panel-unreviewed"
+                tabindex="-1"
+              >Not yet reviewed</button>
+            </div>
+
+            <button
+              class="ow-wc-rotation-btn"
+              type="button"
+              data-wc-autoplay-toggle
+              aria-pressed="false"
+              aria-label="Pause card rotation"
+            >
+              <svg class="ow-wc-rotation-icon" data-wc-icon-pause viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <rect x="3" y="2.5" width="3.5" height="11" rx="0.75"/>
+                <rect x="9.5" y="2.5" width="3.5" height="11" rx="0.75"/>
+              </svg>
+              <svg class="ow-wc-rotation-icon" data-wc-icon-play viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display: none;">
+                <path d="M4 2.5l9 5.5-9 5.5V2.5z"/>
+              </svg>
+              <span data-wc-autoplay-label>Pause</span>
+            </button>
+          </div>
+
+          <article
+            class="ow-wc-card"
+            role="tabpanel"
+            id="wc-panel-warnings"
+            aria-labelledby="wc-tab-warnings"
+          >
+            <div class="ow-wc-card-head">
+              <div class="ow-wc-work">
+                <h2 class="ow-wc-title">Dracula</h2>
+                <p class="ow-wc-byline">Bram Stoker · <span class="ow-tabular">1897</span></p>
+              </div>
+              <span class="ow-chip ow-chip-has-warnings">
+                <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 4h8M4.5 8h8M4.5 12h5"/>
+                  <circle cx="2.25" cy="4" r="0.6" fill="currentColor" stroke="none"/>
+                  <circle cx="2.25" cy="8" r="0.6" fill="currentColor" stroke="none"/>
+                  <circle cx="2.25" cy="12" r="0.6" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>Warnings recorded</span>
+              </span>
+            </div>
+
+            <ul class="ow-wc-list" aria-label="Recorded content warnings for Dracula">
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Blood and gore</span>
+                  <span class="ow-wc-item-id">violence.blood-gore</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-moderate">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Moderate</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Murder</span>
+                  <span class="ow-wc-item-id">violence.murder</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-moderate">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Moderate</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Stalking</span>
+                  <span class="ow-wc-item-id">violence.stalking</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-moderate">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Moderate</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Psychiatric hospitalization</span>
+                  <span class="ow-wc-item-id">mental-health.psychiatric-hospitalization</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-moderate">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Moderate</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Death</span>
+                  <span class="ow-wc-item-id">death-grief.death</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-moderate">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Moderate</span>
+                  </span>
+                </div>
+              </li>
+
+              <li class="ow-wc-item">
+                <div class="ow-wc-item-main">
+                  <span class="ow-wc-item-label">Animal death</span>
+                  <span class="ow-wc-item-id">animals.death</span>
+                </div>
+                <div class="ow-wc-item-meta">
+                  <span class="ow-wc-spoiler-tag">Spoiler-free</span>
+                  <span class="ow-chip ow-chip-minor">
+                    <span class="ow-meter" aria-hidden="true">
+                      <span class="ow-meter-bar is-filled"></span>
+                      <span class="ow-meter-bar"></span>
+                      <span class="ow-meter-bar"></span>
+                    </span>
+                    <span>Minor</span>
+                  </span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="ow-wc-footer">
+              <div class="ow-wc-ids" aria-label="Work identifiers">
+                <span>OL85892W</span>
+                <span>9780141439846</span>
+                <span>Q41542</span>
+              </div>
+
+              <details class="ow-wc-provenance">
+                <summary class="ow-wc-provenance-trigger">Provenance</summary>
+                <div class="ow-wc-provenance-panel">
+                  <p class="ow-wc-provenance-title">Record provenance</p>
+                  <dl class="ow-wc-provenance-dl">
+                    <dt>Source</dt>
+                    <dd>community contribution, CC0-1.0</dd>
+                    <dt>Updated</dt>
+                    <dd>2026-12-24</dd>
+                    <dt>Status</dt>
+                    <dd><span class="ow-id">has_warnings</span></dd>
+                    <dt>Spoilers</dt>
+                    <dd>All 6 entries spoiler-free</dd>
+                  </dl>
+                  <p class="ow-wc-provenance-foot">Matches the repository example record for <span class="ow-work-title">Dracula</span>. No external source URL or revision is attached to this entry.</p>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <article
+            class="ow-wc-card ow-wc-card-verified-none"
+            role="tabpanel"
+            id="wc-panel-verified"
+            aria-labelledby="wc-tab-verified"
+            hidden
+          >
+            <div class="ow-wc-card-head">
+              <div class="ow-wc-work">
+                <p class="ow-wc-sample-note">Illustrative sample — fictional title</p>
+                <h2 class="ow-wc-title">Quiet Harbor Almanac</h2>
+                <p class="ow-wc-byline">Sample Author · Not a real book</p>
+              </div>
+              <span class="ow-chip ow-chip-verified-none">
+                <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"/>
+                  <path d="M5.25 8.25l1.9 1.9 3.6-3.9"/>
+                </svg>
+                <span>Reviewed, none found</span>
+              </span>
+            </div>
+
+            <div class="ow-wc-state-body">
+              <p>A reviewer read this work and found no canonical warnings in the OpenWarnings taxonomy.</p>
+              <p class="ow-wc-state-note">Scoped strictly to the canonical OpenWarnings taxonomy. Readers with needs outside the taxonomy should still check publisher notes or reviews.</p>
+            </div>
+
+            <div class="ow-wc-footer">
+              <span class="ow-id">warning_status: verified_none</span>
+              <span>Illustrative sample</span>
+            </div>
+          </article>
+
+          <article
+            class="ow-wc-card ow-wc-card-unreviewed"
+            role="tabpanel"
+            id="wc-panel-unreviewed"
+            aria-labelledby="wc-tab-unreviewed"
+            hidden
+          >
+            <div class="ow-wc-card-head">
+              <div class="ow-wc-work">
+                <p class="ow-wc-sample-note">Illustrative sample — fictional title</p>
+                <h2 class="ow-wc-title">Unlisted Folio</h2>
+                <p class="ow-wc-byline">Sample Author · Not a real book</p>
+              </div>
+              <span class="ow-chip ow-chip-unreviewed">
+                <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6" stroke-dasharray="2.5 2"/>
+                  <path d="M5.5 8h5"/>
+                </svg>
+                <span>Not yet reviewed</span>
+              </span>
+            </div>
+
+            <div class="ow-wc-state-body">
+              <p>No warnings are recorded for this work yet. Unreviewed does not mean free of sensitive content.</p>
+              <p class="ow-wc-state-note">Displayed with a dashed border so unreviewed works stay visually distinct from works reviewed with no warnings found.</p>
+            </div>
+
+            <div class="ow-wc-footer">
+              <span class="ow-id">warning_status: unreviewed</span>
+              <span>Illustrative sample</span>
+            </div>
+          </article>
+
+          <p class="ow-wc-caption"><span class="ow-work-title">Dracula</span> shows the 6 spoiler-free warnings from the repository example (community contribution, CC0-1.0, updated <span class="ow-tabular">2026-12-24</span>). The other two tabs are illustrative samples.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer" class="ow-landing-section" aria-labelledby="explorer-heading">
+      <div class="ow-container">
+        <div class="ow-section-header">
+          <p class="ow-section-eyebrow">Canonical Taxonomy</p>
+          <h2 id="explorer-heading">Browse <span class="ow-tabular" data-taxonomy-domain-count>12</span> domains and <span class="ow-tabular" data-taxonomy-warning-count>193</span> warnings.</h2>
+          <p>Every warning has a stable canonical ID, plain-language label, short factual description, and everyday search aliases. Specific entries roll up to broader parents — for example, <span class="ow-id">animals.dog-death</span> rolls up to <span class="ow-id">animals.death</span> — so readers and apps can filter at the level of detail they prefer.</p>
+        </div>
+
+        <div data-taxonomy-explorer data-src="/data/taxonomy.json">
+          <p class="ow-muted">Interactive search requires JavaScript. You can browse the complete canonical list directly in <a href="https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml">taxonomy/taxonomy.yaml on GitHub</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="roles" class="ow-landing-section" aria-labelledby="roles-heading">
+      <div class="ow-container">
+        <div class="ow-section-header">
+          <p class="ow-section-eyebrow">Who It Serves</p>
+          <h2 id="roles-heading">One shared language for everyone around a work.</h2>
+          <p>OpenWarnings starts with books in v0.1 while keeping the taxonomy and review statuses ready for every format a reader, viewer, or listener cares about.</p>
+        </div>
+
+        <div class="ow-roles-grid">
+          <article class="ow-role">
+            <h3>Readers</h3>
+            <p>Check what a book contains before you start — with calm, factual labels, clear severity levels (<span class="ow-id">minor</span>, <span class="ow-id">moderate</span>, <span class="ow-id">graphic</span>, or <span class="ow-id">unknown</span>), and plot spoilers kept out of view.</p>
+            <a class="ow-role-link" href="#explorer">Search everyday terms in the explorer</a>
+          </article>
+
+          <article class="ow-role">
+            <h3>Authors &amp; Publishers</h3>
+            <p>Share accurate, spoiler-free content notes for your own books once under CC0-1.0, using canonical terms any supporting library or reading app can understand without rewriting them for every platform.</p>
+            <a class="ow-role-link" href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">Submit warnings for a work</a>
+          </article>
+
+          <article class="ow-role">
+            <h3>Reading Apps &amp; Self-Hosted Libraries</h3>
+            <p>Adopt a neutral, open standard instead of maintaining a private warning list. <a href="https://onshelf.cc">OnShelf</a> is the live reference consumer — not a parent product. Apps can also normalize a reader’s own exports locally into the same canonical IDs and offer optional in-app submissions through <a href="https://contribute.openwarnings.cc">contribute.openwarnings.cc</a>.</p>
+            <a class="ow-role-link" href="/docs/">Read the integration documentation</a>
+          </article>
+
+          <article class="ow-role">
+            <h3>Community Curators &amp; Librarians</h3>
+            <p>Propose clearer labels, regional spelling aliases, and parent relationships that keep the vocabulary consistent. Built books-first for v0.1 and structured to expand cleanly to audiobooks, film, TV, games, and podcasts.</p>
+            <a class="ow-role-link" href="https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml">Propose a taxonomy change</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="provenance" class="ow-landing-section" aria-labelledby="provenance-heading">
+      <div class="ow-container">
+        <div class="ow-section-header">
+          <p class="ow-section-eyebrow">Editorial Standards</p>
+          <h2 id="provenance-heading">Honesty, provenance &amp; licensing.</h2>
+          <p>Content warnings only help when readers can tell what was actually checked, where an assertion came from, and what has not been reviewed yet.</p>
+        </div>
+
+        <div class="ow-principles-grid">
+          <div class="ow-principle">
+            <h3>Spoiler-free by default</h3>
+            <p>Labels describe presence and severity concisely without revealing plot twists, character fates, or endings. Optional notes are short and structural.</p>
+          </div>
+          <div class="ow-principle">
+            <h3>Absence does not mean safe</h3>
+            <p>An unreviewed work is never presented as “safe” or “trigger-free.” Every work carries an explicit review state so readers know whether a human checked it.</p>
+          </div>
+          <div class="ow-principle">
+            <h3>Per-source attribution</h3>
+            <p>Open-licensed assertions stay traceable to their source — <span class="ow-id">btw</span> (Book Trigger Warnings), <span class="ow-id">openlibrary</span> (Open Library), or <span class="ow-id">community</span> — without copying third-party prose.</p>
+          </div>
+          <div class="ow-principle">
+            <h3>No closed-ToS scraping</h3>
+            <p>Closed platforms — including The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, and Common Sense Media — are never scraped or redistributed, and none of them endorse OpenWarnings or supply its published dataset.</p>
+          </div>
+        </div>
+
+        <div class="ow-status-strip" aria-label="Three work review statuses">
+          <div class="ow-status-item ow-status-item-has-warnings">
+            <span class="ow-chip ow-chip-has-warnings">
+              <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 4h8M4.5 8h8M4.5 12h5"/>
+                <circle cx="2.25" cy="4" r="0.6" fill="currentColor" stroke="none"/>
+                <circle cx="2.25" cy="8" r="0.6" fill="currentColor" stroke="none"/>
+                <circle cx="2.25" cy="12" r="0.6" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>Warnings recorded</span>
+            </span>
+            <p>One or more canonical warnings are recorded with severity and source provenance. A single <span class="ow-id">minor</span> warning uses this neutral status.</p>
+          </div>
+
+          <div class="ow-status-item ow-status-item-verified-none">
+            <span class="ow-chip ow-chip-verified-none">
+              <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6"/>
+                <path d="M5.25 8.25l1.9 1.9 3.6-3.9"/>
+              </svg>
+              <span>Reviewed, none found</span>
+            </span>
+            <p>A reviewer checked the complete work against the OpenWarnings taxonomy and found no applicable canonical warnings.</p>
+          </div>
+
+          <div class="ow-status-item ow-status-item-unreviewed">
+            <span class="ow-chip ow-chip-unreviewed">
+              <svg class="ow-wc-chip-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6" stroke-dasharray="2.5 2"/>
+                <path d="M5.5 8h5"/>
+              </svg>
+              <span>Not yet reviewed</span>
+            </span>
+            <p>No review record exists yet. Always rendered distinctly with a dashed outline so absence is never mistaken for clearance.</p>
+          </div>
+        </div>
+
+        <div class="ow-panel ow-license-panel">
+          <h3>Open licensing &amp; source terms</h3>
+          <div class="ow-table-wrap">
+            <table class="ow-license-table">
+              <thead>
+                <tr>
+                  <th scope="col">Component</th>
+                  <th scope="col">License</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Specification, taxonomy &amp; docs</td>
+                  <td><span class="ow-id">CC0-1.0</span></td>
+                  <td>Public domain dedication for unrestricted reuse across apps and catalogs.</td>
+                </tr>
+                <tr>
+                  <td>Direct community contributions</td>
+                  <td><span class="ow-id">CC0-1.0</span></td>
+                  <td>Reader, author, and librarian records submitted directly to the project (<span class="ow-id">community</span>).</td>
+                </tr>
+                <tr>
+                  <td>Open-licensed upstream sources</td>
+                  <td>Per-source</td>
+                  <td>Book Trigger Warnings (<span class="ow-id">btw</span>, <span class="ow-id">GFDL-1.3-or-later</span>, factual assertions only) and Open Library (<span class="ow-id">openlibrary</span>, <span class="ow-id">CC0-1.0</span> identifiers).</td>
+                </tr>
+                <tr>
+                  <td>Code &amp; validation tooling</td>
+                  <td><span class="ow-id">MIT</span></td>
+                  <td>Open-source reference tooling maintained in the repository.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ow-license-note">Every published dataset release documents the exact sources and terms included in its attribution notice.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contribute" class="ow-landing-section" aria-labelledby="contribute-heading">
+      <div class="ow-container">
+        <div class="ow-cta-band">
+          <h2 id="contribute-heading">Help build an open standard readers can rely on.</h2>
+          <p>Read the v0.1 specification, contribute spoiler-free warnings for a work you know well, or propose improvements to the canonical taxonomy.</p>
+          <div class="ow-actions">
+            <a class="ow-btn ow-btn-primary" href="/docs/">Read the docs</a>
+            <a class="ow-btn" href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">Submit a warning</a>
+            <a class="ow-btn" href="https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml">Propose a taxonomy term</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ow-footer">
+    <div class="ow-container ow-footer-inner">
+      <nav class="ow-footer-links" aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://github.com/jduncan-rva/openwarnings">GitHub</a>
+        <a href="https://github.com/jduncan-rva/openwarnings/blob/main/BRAND.md">Brand</a>
+        <a href="/index.md">Markdown</a>
+        <a href="/llms.txt">llms.txt</a>
+      </nav>
+      <p class="ow-footer-meta">Specification, taxonomy &amp; docs: CC0-1.0 · Code: MIT</p>
+    </div>
+  </footer>
+</body>
+</html>

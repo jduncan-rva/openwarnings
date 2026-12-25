@@ -1,0 +1,29 @@
+# OpenWarnings
+
+> Open, media-agnostic, books-first (v0.1) content-warning specification and CC0-1.0 canonical taxonomy with spoiler-free records, severity levels, and honest provenance.
+
+OpenWarnings defines 12 domains and 193 canonical warnings (v0.1.0), three explicit review statuses (`has_warnings`, `verified_none`, `unreviewed`), and four severity levels (`graphic`, `moderate`, `minor`, `unknown`). OnShelf (https://onshelf.cc) is its live reference consumer, not its parent product.
+
+Key principles:
+- Spoiler-free by default: concise factual labels without plot twists or ending details.
+- Absence ≠ Safe: unreviewed works are never presented as safe, clean, or trigger-free; `verified_none` is strictly scoped to the canonical taxonomy.
+- Honest provenance & no closed-ToS scraping: published records attribute open-licensed sources (`btw` GFDL-1.3-or-later factual assertions only, `openlibrary` CC0-1.0 identifiers, `community` CC0-1.0 direct contributions). Closed-ToS platforms are never scraped or redistributed.
+- Licensing: specification, taxonomy, schemas, docs, and direct contributions are CC0-1.0; code and tooling are MIT.
+
+## Site
+
+- [Home](https://openwarnings.cc/): Overview, interactive Warning Card states (*Dracula* from `contributions/books/example.yaml` plus illustrative samples), and Taxonomy Explorer
+- [Markdown mirror](https://openwarnings.cc/index.md): Plain-text summary of the landing page
+- [Documentation](https://openwarnings.cc/docs/): Docs hub linking to the v0.1 specification and integration guide
+- [Canonical taxonomy JSON](https://openwarnings.cc/data/taxonomy.json): Machine-readable 12 domains and 193 warnings (v0.1.0)
+
+## Repository & Contribution
+
+- [README](https://github.com/jduncan-rva/openwarnings/blob/main/README.md): Project overview, sources, licensing, and quickstart
+- [SPEC.md](https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md): v0.1 data format, taxonomy rules, severity rollup, and `warning_status` semantics
+- [USAGE.md](https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md): Consumer integration patterns and UI display rules
+- [BRAND.md](https://github.com/jduncan-rva/openwarnings/blob/main/BRAND.md): Visual identity, accessibility baseline, and editorial voice
+- [taxonomy.yaml](https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml): Canonical taxonomy source
+- [Submit a warning](https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml): Contribute spoiler-free warnings for a work (CC0-1.0)
+- [Propose a taxonomy term](https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml): Suggest new slugs, aliases, or parent rollups
+- [Contribute web intake](https://contribute.openwarnings.cc): Optional in-app submission endpoint
