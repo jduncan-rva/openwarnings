@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run fmt-check, vet, and zero-CGO tests
+        run: make test
+      - name: Validate canonical taxonomy and contributions
+        run: go run ./cmd/openwarnings validate

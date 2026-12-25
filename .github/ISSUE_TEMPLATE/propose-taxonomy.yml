@@ -1,0 +1,36 @@
+name: Propose taxonomy change
+description: Propose a new canonical warning slug, alias, or spelling variant for taxonomy/taxonomy.yaml.
+title: "[taxonomy]: "
+labels: ["taxonomy"]
+body:
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Change type
+      options:
+        - Add alias to existing warning
+        - Add new canonical warning
+        - Deprecate / merge existing warning
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Proposed ID or existing warning ID
+      placeholder: animals.abuse or violence.new-slug
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Rationale & examples
+      description: Explain why this slug/alias is needed, cite real-world book usage or unmapped_report.json frequency if available, and propose a brief description.
+    validations:
+      required: true
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License confirmation
+      options:
+        - label: I dedicate this contribution to the public domain under CC0-1.0.
+          required: true

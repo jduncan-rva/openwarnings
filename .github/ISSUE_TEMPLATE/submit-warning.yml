@@ -1,0 +1,62 @@
+name: Submit content warning
+description: Submit factual content warnings for a book (or other supported work) under CC0-1.0.
+title: "[warning]: "
+labels: ["contribution", "warnings"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for contributing! Do **not** copy content warning lists or prose from closed-ToS sites (StoryGraph, Hardcover, DoesTheDogDie, Trigger Warning Database, etc.). Author-submitted warnings for your own works are especially welcome.
+  - type: dropdown
+    id: media_type
+    attributes:
+      label: Media type
+      options:
+        - book
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      placeholder: Dracula
+    validations:
+      required: true
+  - type: input
+    id: creators
+    attributes:
+      label: Primary author / creator
+      placeholder: Bram Stoker
+    validations:
+      required: true
+  - type: input
+    id: release_year
+    attributes:
+      label: First published year (optional)
+      placeholder: "1897"
+  - type: textarea
+    id: identifiers
+    attributes:
+      label: Identifiers (optional, strongly recommended)
+      description: One per line — ISBN-13, Open Library work ID (OL...W), or Wikidata QID.
+      placeholder: |
+        isbn13: 9780141439846
+        openlibrary_work: OL85892W
+  - type: textarea
+    id: warnings
+    attributes:
+      label: Content warnings
+      description: List canonical IDs from taxonomy/taxonomy.yaml (or plain labels) with optional severity (minor | moderate | graphic | unknown), spoiler flag, and a brief spoiler-free note (<= 240 chars).
+      placeholder: |
+        - animals.death (minor)
+        - violence.blood-gore (moderate)
+    validations:
+      required: true
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License confirmation
+      options:
+        - label: I dedicate this factual contribution to the public domain under CC0-1.0 and did not copy it from a restricted third-party database.
+          required: true
