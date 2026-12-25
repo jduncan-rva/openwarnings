@@ -107,9 +107,65 @@
         <h1>Readers</h1>
         <p class="ow-lead">How to interpret warning chips, severity levels, review statuses, and source provenance in compatible apps.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read the canonical <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">v0.1 specification</a> or <a href="https://github.com/jduncan-rva/openwarnings/blob/main/README.md">README on GitHub</a>.</p>
+        <section aria-labelledby="warning-chips">
+          <h2 id="warning-chips">Reading a warning chip</h2>
+          <p>Compatible apps summarize each work with a single status chip. The chip tells you whether a person has reviewed the work and what was recorded, before you look at any individual warning.</p>
+          <ul>
+            <li><strong>Warnings recorded</strong> — one or more canonical warnings are on record for this work. Open the list to see each one.</li>
+            <li><strong>Reviewed, none found</strong> — a reviewer checked the complete work against the taxonomy and found no applicable warnings.</li>
+            <li><strong>Not yet reviewed</strong> — no review record exists yet. This is not a clearance.</li>
+          </ul>
+          <p>Each warning is listed by its plain-language label, such as <em>Blood and gore</em>, with its canonical ID (for example <span class="ow-id">violence.blood-gore</span>) shown alongside so you can look it up in the <a href="/docs/taxonomy/">taxonomy</a>.</p>
+        </section>
+
+        <section aria-labelledby="severity-levels">
+          <h2 id="severity-levels">Severity levels and spoiler flags</h2>
+          <p>Every recorded warning carries one of four severity levels:</p>
+          <ul>
+            <li><strong>minor</strong> — a brief mention, implied, off-page, or a background element.</li>
+            <li><strong>moderate</strong> — clearly present and notable, without being graphic.</li>
+            <li><strong>graphic</strong> — an explicit, detailed, intense, or central depiction.</li>
+            <li><strong>unknown</strong> — the topic is present, but nobody has assessed how strong it is.</li>
+          </ul>
+          <p>A <span class="ow-id">minor</span> warning is still a recorded warning. It is shown with the same neutral status as any other warning, so do not read a low severity as “safe.”</p>
+          <p>A warning can also carry a <strong>spoiler</strong> flag, meaning the contributor marked it as tied to a plot point. Notes are kept short and factual on purpose, so a note describes presence and scope without revealing twists, character identities, or endings. If an app hides spoiler-flagged entries until you ask to see them, that is the intended behavior.</p>
+        </section>
+
+        <section aria-labelledby="unreviewed-and-verified-none">
+          <h2 id="unreviewed-and-verified-none">Unreviewed and verified none</h2>
+          <p>These two states are easy to confuse, and they mean different things:</p>
+          <ul>
+            <li><strong>Reviewed, none found</strong> (<span class="ow-id">verified_none</span>) means a reviewer read the complete work and confirmed that none of the canonical warnings apply.</li>
+            <li><strong>Not yet reviewed</strong> (<span class="ow-id">unreviewed</span>) means there is no review record. The absence of warnings here says nothing about the content.</li>
+          </ul>
+          <p>An unreviewed work is never presented as “safe” or “trigger-free.” If you see an empty list on an unreviewed work, treat it as missing information, not as clearance. When in doubt, check the work yourself or consult other sources you trust.</p>
+        </section>
+
+        <section aria-labelledby="source-provenance">
+          <h2 id="source-provenance">Source provenance</h2>
+          <p>OpenWarnings keeps track of where each claim came from. Compatible apps should let you see the source behind a warning, including the contributor's identity or the dataset it came from, and when it was last updated.</p>
+          <p>Provenance matters because it lets you judge a record. A warning recorded by the author of a book is different from one recorded by a volunteer curator, and both are different from a value inferred by software. If a source link or date is missing, the warning is less verifiable, and you should weigh it accordingly.</p>
+        </section>
+
+        <section aria-labelledby="compatible-apps">
+          <h2 id="compatible-apps">Spotting compatible apps</h2>
+          <p>OpenWarnings is an open standard, and any app can display it. <a href="https://onshelf.cc">OnShelf</a> is the live reference consumer of the standard, so it is a good place to see these chips, severities, and review states in practice. Other apps may use the same canonical IDs and labels, which makes their results comparable.</p>
+          <p>A compatible app should show all three statuses distinctly, keep unreviewed works visually separate from reviewed-none works, and link each warning back to its ID and source. If an app shows an unreviewed work as “safe,” it is not presenting OpenWarnings data correctly.</p>
+        </section>
+
+        <section aria-labelledby="report-a-warning">
+          <h2 id="report-a-warning">Report a missing warning or confirm none</h2>
+          <p>Anyone can help. Use the <a href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">Submit content warning</a> issue form on GitHub. It asks for:</p>
+          <ul>
+            <li><strong>Media type</strong> — currently <span class="ow-id">book</span>.</li>
+            <li><strong>Title</strong> and <strong>primary author / creator</strong>.</li>
+            <li><strong>First published year</strong> (optional).</li>
+            <li><strong>Identifiers</strong> (optional, but strongly recommended): an ISBN-13, an Open Library work ID such as <span class="ow-id">OL85892W</span>, or a Wikidata QID.</li>
+            <li><strong>Content warnings</strong> (required): canonical IDs from the taxonomy, or plain labels, with an optional severity, spoiler flag, and a short spoiler-free note of 240 characters or fewer.</li>
+            <li><strong>License confirmation</strong> (required): you dedicate the factual contribution to the public domain under CC0-1.0 and did not copy it from a restricted database.</li>
+          </ul>
+          <p>To confirm that a work has no applicable warnings, describe in the content warnings field what you read and why you believe none apply. The form has no separate “none found” option, so a maintainer decides whether to record <span class="ow-id">verified_none</span>. That flag is only set after the complete work has been reviewed, so until then the work stays unreviewed.</p>
+          <p>Please do not paste warning lists or prose from closed sites such as The StoryGraph, Hardcover, or DoesTheDogDie. Record only what you observed in the work.</p>
         </section>
       </article>
 

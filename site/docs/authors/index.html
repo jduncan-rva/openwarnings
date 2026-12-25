@@ -107,9 +107,96 @@
         <h1>Authors &amp; publishers</h1>
         <p class="ow-lead">Share canonical, spoiler-free content warnings for your own books under CC0-1.0.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read <a href="https://github.com/jduncan-rva/openwarnings/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> or submit via the <a href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">GitHub warning form</a>.</p>
+        <section aria-labelledby="why-publish">
+          <h2 id="why-publish">Why publish your own warnings</h2>
+          <p>Readers want to know what a book contains before they start it, and you are the person best placed to say. When you record warnings for your own book, they become a canonical, public record that every compatible app can show, instead of a guess that varies from app to app. Thank you for doing it.</p>
+          <p>Everything you contribute is dedicated to the public domain under <strong>CC0-1.0</strong>, so it can be reused freely. Keep it factual: describe what appears in the book, not what happens to whom.</p>
+        </section>
+
+        <section aria-labelledby="before-you-start">
+          <h2 id="before-you-start">Before you start</h2>
+          <p>Gather these details for your book. You will need them whichever route you choose below.</p>
+          <ul>
+            <li><strong>Title</strong> and <strong>primary author</strong> (your name, as it appears on the book).</li>
+            <li><strong>First published year</strong> (optional).</li>
+            <li><strong>ISBN-13</strong>, found on the copyright page or the back cover. Include the hyphen-free 13-digit number.</li>
+            <li><strong>Open Library work ID</strong>, such as <span class="ow-id">OL85892W</span>. Find it in the work's URL on openlibrary.org (the part that starts with <span class="ow-id">OL</span> and ends with <span class="ow-id">W</span>).</li>
+            <li><strong>Wikidata QID</strong> (optional), such as <span class="ow-id">Q41542</span>.</li>
+          </ul>
+          <p>Strong identifiers let apps match your warnings to every edition of the book. Include the ISBN-13 and Open Library work ID whenever you can; they are the most reliable matches.</p>
+        </section>
+
+        <section aria-labelledby="choose-warnings">
+          <h2 id="choose-warnings">Choose canonical warnings</h2>
+          <p>Each warning should use a canonical ID from the <a href="/docs/taxonomy/">taxonomy</a> (the source file is <a href="https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml">taxonomy/taxonomy.yaml</a>). IDs have two levels in the form <span class="ow-id">domain.slug</span>, such as <span class="ow-id">violence.blood-gore</span> or <span class="ow-id">animals.death</span>.</p>
+          <p>For each warning, record:</p>
+          <ul>
+            <li><strong>severity</strong>: <span class="ow-id">minor</span>, <span class="ow-id">moderate</span>, <span class="ow-id">graphic</span>, or <span class="ow-id">unknown</span>. Use <span class="ow-id">minor</span> for a brief, implied, or off-page presence; <span class="ow-id">moderate</span> for something clearly present and notable; <span class="ow-id">graphic</span> for an explicit, detailed, or central depiction.</li>
+            <li><strong>spoiler</strong>: <span class="ow-id">true</span> if the warning is tied to a plot point, otherwise <span class="ow-id">false</span>.</li>
+            <li><strong>note</strong> (optional): a short factual note of 240 bytes or fewer.</li>
+          </ul>
+          <p>Only mark a work as <span class="ow-id">verified_none: true</span> if you have read the complete book and none of the canonical warnings apply. When in doubt, leave it out so the work stays unreviewed.</p>
+        </section>
+
+        <section aria-labelledby="write-spoiler-free-notes">
+          <h2 id="write-spoiler-free-notes">Write spoiler-free notes</h2>
+          <p>Notes can be shown to readers before they decide whether to read on, so describe presence and scope and nothing more. Say where and how often the content appears, not who it happens to or how the story resolves.</p>
+          <ul>
+            <li><strong>Good:</strong> “Several scenes of combat injuries, described on the page.”</li>
+            <li><strong>Good:</strong> “Mentioned in the background; never shown.”</li>
+            <li><strong>Avoid:</strong> anything that names a character who dies, a culprit, or the reason something happens.</li>
+          </ul>
+          <p>Leave the note empty if the severity and ID already say enough.</p>
+        </section>
+
+        <section aria-labelledby="submit-with-form">
+          <h2 id="submit-with-form">Option 1: submit with the GitHub form</h2>
+          <p>This is the easiest route and needs no Git knowledge. Open the <a href="https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml">Submit content warning</a> form and fill in:</p>
+          <ol>
+            <li>Choose <strong>book</strong> as the media type.</li>
+            <li>Enter the title and your name under <strong>Primary author / creator</strong>.</li>
+            <li>Add the first published year, if you know it.</li>
+            <li>Under <strong>Identifiers</strong>, put one per line, for example <span class="ow-id">isbn13: 9780141439846</span> and <span class="ow-id">openlibrary_work: OL85892W</span>.</li>
+            <li>Under <strong>Content warnings</strong>, list one warning per line, with its severity in parentheses, for example <span class="ow-id">violence.blood-gore (moderate)</span>.</li>
+            <li>Tick the <strong>license confirmation</strong> box and submit.</li>
+          </ol>
+          <p>Submissions are reviewed by maintainers before they enter the dataset, so a new warning may take a while to appear.</p>
+        </section>
+
+        <section aria-labelledby="submit-with-pr">
+          <h2 id="submit-with-pr">Option 2: open a pull request</h2>
+          <p>If you are comfortable with Git, add one YAML file per book under <span class="ow-id">contributions/books/</span>, named after the title and author, for example <span class="ow-id">contributions/books/dracula-bram-stoker.yaml</span>. The format is the same as the example file, <a href="https://github.com/jduncan-rva/openwarnings/blob/main/contributions/books/example.yaml">contributions/books/example.yaml</a>:</p>
+          <pre><code>media_type: book
+title: Dracula
+creators:
+  - name: Bram Stoker
+    role: author
+release_year: 1897
+identifiers:
+  openlibrary_work:
+    - OL85892W
+  isbn13:
+    - "9780141439846"
+  wikidata:
+    - Q41542
+verified_none: false
+warnings:
+  - id: violence.blood-gore
+    severity: moderate   # minor | moderate | graphic | unknown
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+    note: ""             # optional, spoiler-free, 240 bytes or fewer</code></pre>
+          <p>Notes on the format:</p>
+          <ul>
+            <li><span class="ow-id">media_type</span>, <span class="ow-id">title</span>, and a <span class="ow-id">creators</span> list with a <span class="ow-id">name</span> and <span class="ow-id">role</span> for each creator are required.</li>
+            <li><span class="ow-id">updated_at</span> is an RFC 3339 timestamp in UTC, such as <span class="ow-id">2026-12-24T00:00:00Z</span>. Set it to the date you recorded the warning.</li>
+            <li>Quote identifiers that are numbers, like the ISBN, so YAML keeps them as text.</li>
+            <li>Do not set <span class="ow-id">verified_none: true</span> together with any warnings; the validator rejects that combination.</li>
+          </ul>
+          <p>Before you open the pull request, run the checks from the repository root:</p>
+          <pre><code>make test
+go run ./cmd/openwarnings validate</code></pre>
+          <p>Both run in CI on every pull request and must pass. The <a href="https://github.com/jduncan-rva/openwarnings/blob/main/contributions/README.md">contributions README</a> and <a href="https://github.com/jduncan-rva/openwarnings/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> cover the rest of the process.</p>
         </section>
       </article>
 
