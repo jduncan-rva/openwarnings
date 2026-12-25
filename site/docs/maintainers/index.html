@@ -107,9 +107,53 @@
         <h1>Operating the pipeline</h1>
         <p class="ow-lead">Runbook for validating records, refreshing upstream snapshots, resolving identifiers, distilling, and packing releases.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read the maintainer section in <a href="https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md">USAGE.md</a> on GitHub.</p>
+        <p>Run the steps in order from the repository root. Each command is the same one the maintainer section of <a href="https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md">USAGE.md</a> documents. Generated data lands in <code>.cache/</code> (local only) and <code>dist/</code> (release output).</p>
+
+        <section aria-labelledby="validate">
+          <h2 id="validate">1. Validate</h2>
+          <p>Check the canonical taxonomy and every contribution before doing any other work.</p>
+          <pre><code>make validate</code></pre>
+          <p>Expected output is one line beginning <code>ok: taxonomy v</code>, followed by the domain, warning, and contribution counts. An invalid taxonomy or contribution exits non-zero and names the file to fix. Run <code>make test</code> after changing Go code or <code>taxonomy/taxonomy.yaml</code>.</p>
+        </section>
+
+        <section aria-labelledby="refresh-btw">
+          <h2 id="refresh-btw">2. Refresh the BookTriggerWarnings snapshot</h2>
+          <p>Fetch only pages edited since the last snapshot:</p>
+          <pre><code>go run ./cmd/openwarnings fetch btw --delay 2.5s --incremental</code></pre>
+          <p>Requests are sequential and spaced by <code>--delay</code>. The default is 3.5s and the floor is 1s, so smaller values are raised to 1s. Transient and rate-limited responses are retried with backoff, honoring <code>Retry-After</code> when the server sends it. Incremental mode needs a prior snapshot's <code>state.json</code> in the cache; without one, run the command without <code>--incremental</code> first. Without <code>--force</code>, pages already cached are skipped.</p>
+          <p>Expected output is one line beginning <code>btw fetch complete:</code> with the <code>listed</code>, <code>fetched</code>, <code>skipped</code>, <code>parsed_ok</code>, <code>rejected</code>, and <code>cache</code> counts. Raw snapshots live in <code>.cache/btw/</code>, so parser and taxonomy changes can be re-run without new HTTP requests.</p>
+        </section>
+
+        <section aria-labelledby="resolve-ol">
+          <h2 id="resolve-ol">3. Resolve Open Library IDs</h2>
+          <p>Attach Open Library work IDs, ISBNs, and Wikidata IDs to the books in the cache:</p>
+          <pre><code>go run ./cmd/openwarnings resolve ol \
+  --btw-cache .cache/btw \
+  --contributions contributions \
+  --out .cache/openlibrary</code></pre>
+          <p>The dumps stream over HTTPS and are not written to disk. Pass <code>--authors</code>, <code>--works</code>, or <code>--editions</code> with a local <code>.txt.gz</code> path to use a downloaded dump instead. Progress checkpoints are kept as <code>authors.json</code>, <code>works.json</code>, and <code>matches.json</code> in the output directory, so a re-run resumes from them. Use <code>--force</code> only when rebuilding against a newer monthly dump. A full pass takes several hours.</p>
+          <p>Expected output is one line beginning <code>ol resolve complete:</code> that reports <code>target_books</code>, <code>matched_authors</code>, <code>matched_works</code>, <code>with_isbn</code>, <code>total_isbn13</code>, and <code>dump_date</code>.</p>
+        </section>
+
+        <section aria-labelledby="distill">
+          <h2 id="distill">4. Distill</h2>
+          <p>Normalize the cached sources and contributions into <code>works.jsonl</code>:</p>
+          <pre><code>go run ./cmd/openwarnings distill --ol-cache .cache/openlibrary --out dist</code></pre>
+          <p>Expected output is one line beginning <code>distill complete:</code> with the <code>works</code>, <code>warnings</code>, <code>assertions</code>, <code>verified_none</code>, and <code>unmapped_terms</code> counts. It writes <code>dist/works.jsonl</code>, <code>dist/works.jsonl.gz</code>, and the maintainer-only <code>dist/unmapped_report.json</code>. Review that report for frequent terms that belong in the taxonomy. If <code>taxonomy/taxonomy.yaml</code> changes, run <code>make test</code> and <code>make validate</code>, then distill again.</p>
+        </section>
+
+        <section aria-labelledby="pack">
+          <h2 id="pack">5. Pack the release</h2>
+          <p>Compile the release artifacts from the distilled works:</p>
+          <pre><code>go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist</code></pre>
+          <p>The optional <code>--version</code> flag overrides the taxonomy version. The optional <code>--contribute-url</code> flag takes the HTTPS base URL of the contribution intake API and should be passed only once that API is deployed.</p>
+          <p>Expected output is one line beginning <code>pack complete:</code> with the <code>version</code>, <code>works</code>, <code>warnings</code>, <code>assertions</code>, and <code>artifacts</code> counts. The output directory then contains <code>taxonomy.json</code>, <code>works.jsonl.gz</code>, <code>openwarnings.sqlite.gz</code>, <code>NOTICE.md</code>, and <code>manifest.json</code>.</p>
+        </section>
+
+        <section aria-labelledby="release-checklist">
+          <h2 id="release-checklist">Release checklist</h2>
+          <p>Publish only these files from <code>dist/</code>: <code>taxonomy.json</code>, <code>works.jsonl.gz</code>, <code>openwarnings.sqlite.gz</code>, <code>NOTICE.md</code>, and <code>manifest.json</code>. The uncompressed <code>works.jsonl</code> and <code>openwarnings.sqlite</code> are optional.</p>
+          <p>Do not publish <code>.cache/</code>, which contains raw wikitext, or <code>dist/unmapped_report.json</code>, which is a maintainer-only diagnostic.</p>
         </section>
       </article>
 
