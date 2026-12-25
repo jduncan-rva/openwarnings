@@ -13,7 +13,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Run fmt-check, vet, and zero-CGO tests
         run: make test
       - name: Validate canonical taxonomy and contributions
         run: go run ./cmd/openwarnings validate
+      - name: Verify worker taxonomy bundle matches taxonomy.yaml
+        run: make worker-check-taxonomy
+      - name: Run Cloudflare Worker unit tests
+        run: make worker-test

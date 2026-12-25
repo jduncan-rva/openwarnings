@@ -9,9 +9,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/jduncan-rva/openwarnings/internal/model"
@@ -20,11 +22,12 @@ import (
 )
 
 type Options struct {
-	Taxonomy  *taxonomy.Index
-	WorksPath string
-	OutDir    string
-	Version   string
-	Now       time.Time
+	Taxonomy      *taxonomy.Index
+	WorksPath     string
+	OutDir        string
+	Version       string
+	ContributeURL string
+	Now           time.Time
 }
 
 const schemaSQL = `
@@ -109,6 +112,13 @@ func Run(opts Options) (model.Manifest, error) {
 	if opts.Version == "" {
 		opts.Version = opts.Taxonomy.Taxonomy.Version
 	}
+	contributeURL := strings.TrimRight(strings.TrimSpace(opts.ContributeURL), "/")
+	if contributeURL != "" {
+		u, err := url.Parse(contributeURL)
+		if err != nil || u.Scheme != "https" || u.Host == "" {
+			return model.Manifest{}, fmt.Errorf("invalid contribute_url %q: must be an https:// URL with host", opts.ContributeURL)
+		}
+	}
 	if err := os.MkdirAll(opts.OutDir, 0o755); err != nil {
 		return model.Manifest{}, fmt.Errorf("create out dir %s: %w", opts.OutDir, err)
 	}
@@ -149,12 +159,16 @@ func Run(opts Options) (model.Manifest, error) {
 	}
 	defer tx.Rollback()
 
-	for k, v := range map[string]string{
+	meta := map[string]string{
 		"version":          opts.Version,
 		"schema_version":   model.SchemaVersion,
 		"taxonomy_version": opts.Taxonomy.Taxonomy.Version,
 		"generated_at":     generatedAt,
-	} {
+	}
+	if contributeURL != "" {
+		meta["contribute_url"] = contributeURL
+	}
+	for k, v := range meta {
 		if _, err := tx.Exec(`INSERT INTO meta (key, value) VALUES (?, ?)`, k, v); err != nil {
 			return model.Manifest{}, err
 		}
@@ -304,6 +318,7 @@ func Run(opts Options) (model.Manifest, error) {
 		SchemaVersion:   model.SchemaVersion,
 		TaxonomyVersion: opts.Taxonomy.Taxonomy.Version,
 		GeneratedAt:     generatedAt,
+		ContributeURL:   contributeURL,
 		Counts:          counts,
 		Artifacts:       artifacts,
 	}

@@ -1,0 +1,27 @@
+name = "openwarnings-intake"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_OWNER = "jduncan-rva"
+GITHUB_REPO = "openwarnings"
+GITHUB_BASE_BRANCH = "main"
+MAX_OPEN_PRS = "50"
+RATE_LIMIT_PER_HOUR = "5"
+RATE_LIMIT_PER_DAY = "15"
+
+# Optional KV namespace for cross-isolate rate limiting.
+# Create with: npx wrangler kv namespace create RATE_LIMIT_KV
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<kv-namespace-id>"
+
+# Secrets (set with `npx wrangler secret put <NAME>`):
+# - Option A (recommended): GitHub App installation auth
+#   GITHUB_APP_ID
+#   GITHUB_APP_PRIVATE_KEY      (PKCS#8 PEM private key)
+#   GITHUB_INSTALLATION_ID
+# - Option B (simpler fallback): fine-grained GitHub PAT
+#   GITHUB_TOKEN
+# - Optional shared Bearer token to restrict submissions:
+#   INTAKE_AUTH_TOKEN

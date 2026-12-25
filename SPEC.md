@@ -121,8 +121,15 @@ Each release publishes:
 - `taxonomy.json` — Compiled canonical domains and warnings.
 - `works.jsonl` / `works.jsonl.gz` — One canonical JSON work record per line, sorted by `id`.
 - `openwarnings.sqlite` / `openwarnings.sqlite.gz` — Read-only pre-indexed SQLite database for `<1 ms` local lookup.
-- `manifest.json` — Release version, schema version, taxonomy version, generation timestamp, counts, and SHA-256 checksums for every artifact.
+- `manifest.json` — Release version, schema version, taxonomy version, generation timestamp, optional `contribute_url` (HTTPS base URL for the contribution intake API), counts, and SHA-256 checksums for every artifact.
 - `NOTICE.md` — Source attributions and license notices.
+
+### Contribution Intake API (`worker/`)
+
+When deployed, the optional Cloudflare Worker intake API exposes:
+
+- `GET /healthz` — `{status, taxonomy_version, accepting_submissions}`
+- `POST /v1/contributions` — Accepts a CC0-1.0 JSON submission (`media_type`, `title`, `creators`, optional `release_year`, `identifiers`, `verified_none`, `warnings`, optional `unmapped_labels`, optional `client`, `cc0_confirmed: true`, `original_observation: true`), validates against `taxonomy.json`, checks rate limits and open PR caps, and opens a GitHub pull request on `contributions/<media_type>/<slug>.yaml` (or a `taxonomy-proposal` issue when only `unmapped_labels` are provided).
 
 ### SQLite Schema (`openwarnings.sqlite`)
 

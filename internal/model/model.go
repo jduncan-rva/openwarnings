@@ -164,6 +164,7 @@ type Manifest struct {
 	SchemaVersion   string             `json:"schema_version"`
 	TaxonomyVersion string             `json:"taxonomy_version"`
 	GeneratedAt     string             `json:"generated_at"`
+	ContributeURL   string             `json:"contribute_url,omitempty"`
 	Counts          ManifestCounts     `json:"counts"`
 	Artifacts       []ManifestArtifact `json:"artifacts"`
 }

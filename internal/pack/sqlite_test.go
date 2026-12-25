@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -87,5 +88,94 @@ func TestPackSQLiteAndManifest(t *testing.T) {
 	}
 	if warnCount != 6 {
 		t.Fatalf("warnCount = %d, want 6", warnCount)
+	}
+
+	// Without ContributeURL, manifest omits contribute_url and SQLite meta has no row.
+	manifestRaw, err := os.ReadFile(filepath.Join(outDir, "manifest.json"))
+	if err != nil {
+		t.Fatalf("read manifest: %v", err)
+	}
+	var manifestMap map[string]any
+	if err := json.Unmarshal(manifestRaw, &manifestMap); err != nil {
+		t.Fatalf("parse manifest: %v", err)
+	}
+	if _, exists := manifestMap["contribute_url"]; exists {
+		t.Fatalf("expected contribute_url to be omitted, got %v", manifestMap["contribute_url"])
+	}
+	var metaVal string
+	err = db.QueryRow(`SELECT value FROM meta WHERE key = 'contribute_url'`).Scan(&metaVal)
+	if err != sql.ErrNoRows {
+		t.Fatalf("expected sql.ErrNoRows for contribute_url meta, got %v (%q)", err, metaVal)
+	}
+}
+
+func TestPackContributeURL(t *testing.T) {
+	t.Parallel()
+	idx, err := taxonomy.Load(filepath.Join("..", "..", "taxonomy", "taxonomy.yaml"))
+	if err != nil {
+		t.Fatalf("load taxonomy: %v", err)
+	}
+	outDir := t.TempDir()
+	_, err = distill.Run(distill.Options{
+		Taxonomy:         idx,
+		ContributionsDir: filepath.Join("..", "..", "contributions"),
+		OutDir:           outDir,
+		Now:              time.Date(2026, 12, 24, 21, 0, 0, 0, time.UTC),
+	})
+	if err != nil {
+		t.Fatalf("distill: %v", err)
+	}
+
+	// Valid HTTPS URL trims trailing slash and writes to manifest.json + SQLite meta.
+	manifest, err := Run(Options{
+		Taxonomy:      idx,
+		WorksPath:     filepath.Join(outDir, "works.jsonl"),
+		OutDir:        outDir,
+		ContributeURL: "  https://contribute.example.org/  ",
+		Now:           time.Date(2026, 12, 24, 21, 0, 0, 0, time.UTC),
+	})
+	if err != nil {
+		t.Fatalf("pack with valid contribute_url: %v", err)
+	}
+	const wantURL = "https://contribute.example.org"
+	if manifest.ContributeURL != wantURL {
+		t.Fatalf("manifest.ContributeURL = %q, want %q", manifest.ContributeURL, wantURL)
+	}
+	manifestRaw, err := os.ReadFile(filepath.Join(outDir, "manifest.json"))
+	if err != nil {
+		t.Fatalf("read manifest: %v", err)
+	}
+	var manifestMap map[string]any
+	if err := json.Unmarshal(manifestRaw, &manifestMap); err != nil {
+		t.Fatalf("parse manifest: %v", err)
+	}
+	if got := manifestMap["contribute_url"]; got != wantURL {
+		t.Fatalf("manifest.json contribute_url = %v, want %q", got, wantURL)
+	}
+
+	db, err := sql.Open("sqlite", "file:"+filepath.Join(outDir, "openwarnings.sqlite")+"?mode=ro")
+	if err != nil {
+		t.Fatalf("open sqlite: %v", err)
+	}
+	defer db.Close()
+	var metaVal string
+	if err := db.QueryRow(`SELECT value FROM meta WHERE key = 'contribute_url'`).Scan(&metaVal); err != nil {
+		t.Fatalf("query contribute_url meta: %v", err)
+	}
+	if metaVal != wantURL {
+		t.Fatalf("meta contribute_url = %q, want %q", metaVal, wantURL)
+	}
+
+	// Non-HTTPS and malformed URLs must fail.
+	for _, bad := range []string{"http://contribute.example.org", "https://", "not-a-url", "://bad"} {
+		if _, err := Run(Options{
+			Taxonomy:      idx,
+			WorksPath:     filepath.Join(outDir, "works.jsonl"),
+			OutDir:        outDir,
+			ContributeURL: bad,
+			Now:           time.Date(2026, 12, 24, 21, 0, 0, 0, time.UTC),
+		}); err == nil {
+			t.Fatalf("expected error for invalid contribute_url %q", bad)
+		}
 	}
 }

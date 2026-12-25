@@ -8,7 +8,7 @@ This guide covers both **consuming** OpenWarnings releases inside an application
 
 ### Choosing a Release Artifact
 
-Every release publishes a `manifest.json` with SHA-256 checksums for every file:
+Every release publishes a `manifest.json` with SHA-256 checksums for every file (and an optional `contribute_url` advertising the HTTPS base URL of the OpenWarnings contribution intake API when deployed):
 
 - **`openwarnings.sqlite.gz`** — Pre-indexed read-only SQLite database for `<1 ms` local lookup in desktop, server, or mobile apps. Recommended for most integrations.
 - **`works.jsonl.gz`** — Canonical line-delimited JSON, sorted by work `id`, for streaming ingest into Postgres/custom stores or diffing across releases.
@@ -154,6 +154,7 @@ go run ./cmd/openwarnings distill --ol-cache .cache/openlibrary --out dist
 #    (if taxonomy.yaml changes, run `make test && go run ./cmd/openwarnings validate` and re-run step 3)
 
 # 5. Compile release artifacts + NOTICE.md + manifest.json
+#    (pass --contribute-url https://<domain> once the intake Worker is deployed)
 go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist
 ```
 

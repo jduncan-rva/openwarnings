@@ -170,6 +170,7 @@ func runPack(args []string) error {
 	worksPath := fs.String("works", filepath.Join("dist", "works.jsonl"), "path to works.jsonl")
 	outDir := fs.String("out", "dist", "output directory")
 	version := fs.String("version", "", "release version (defaults to taxonomy version)")
+	contributeURL := fs.String("contribute-url", "", "optional HTTPS base URL for the OpenWarnings contribution intake API")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -178,11 +179,12 @@ func runPack(args []string) error {
 		return err
 	}
 	manifest, err := pack.Run(pack.Options{
-		Taxonomy:  idx,
-		WorksPath: *worksPath,
-		OutDir:    *outDir,
-		Version:   *version,
-		Now:       time.Now().UTC(),
+		Taxonomy:      idx,
+		WorksPath:     *worksPath,
+		OutDir:        *outDir,
+		Version:       *version,
+		ContributeURL: *contributeURL,
+		Now:           time.Now().UTC(),
 	})
 	if err != nil {
 		return err
