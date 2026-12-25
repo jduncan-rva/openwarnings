@@ -46,10 +46,10 @@ npx wrangler secret put GITHUB_APP_PRIVATE_KEY < app-key-pkcs8.pem
 npx wrangler deploy
 ```
 
-Attach a custom domain in Cloudflare (e.g. `https://contribute.openwarnings.org`), then verify:
+Attach a custom domain in Cloudflare (e.g. `https://contribute.openwarnings.cc`), then verify:
 
 ```sh
-curl https://contribute.openwarnings.org/healthz
+curl https://contribute.openwarnings.cc/healthz
 ```
 
 ### 4. Advertise the Endpoint in Releases
@@ -57,7 +57,7 @@ curl https://contribute.openwarnings.org/healthz
 Pass `--contribute-url` when running `openwarnings pack` so downstream apps (like OnShelf) discover the endpoint from `manifest.json`:
 
 ```sh
-go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist --contribute-url https://contribute.openwarnings.org
+go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist --contribute-url https://contribute.openwarnings.cc
 ```
 
 ## Local Tests
