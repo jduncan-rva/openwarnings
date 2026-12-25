@@ -145,10 +145,41 @@ fs.writeFileSync(dst, out, "utf8");
 npx --yes "wrangler@${WRANGLER_VERSION}" deploy --config "$tmp_config"
 printf '%s' "$GITHUB_TOKEN" | npx --yes "wrangler@${WRANGLER_VERSION}" secret put GITHUB_TOKEN --config "$tmp_config"
 
+# Resolve via DNS-over-HTTPS; local resolvers may negatively cache a freshly
+# created custom-domain record for the zone's SOA minimum TTL.
+doh_ip() {
+  curl -fsS -m 10 -H 'accept: application/dns-json' \
+    "https://cloudflare-dns.com/dns-query?name=${CUSTOM_DOMAIN}&type=$1" 2>/dev/null |
+    node -e '
+let s = "";
+process.stdin.on("data", (d) => (s += d)).on("end", () => {
+  try {
+    const a = (JSON.parse(s).Answer || []).find((r) => r.type === Number(process.argv[1]));
+    if (a) console.log(a.data);
+  } catch {}
+});
+' "$2"
+}
+
+fetch_healthz() {
+  local url="https://${CUSTOM_DOMAIN}/healthz" ip
+  if curl -fsS -m 10 "$url" 2>/dev/null; then
+    return 0
+  fi
+  for ip in "$(doh_ip A 1)" "$(doh_ip AAAA 28)"; do
+    [[ -z "$ip" ]] && continue
+    [[ "$ip" == *:* ]] && ip="[${ip}]"
+    if curl -fsS -m 10 --resolve "${CUSTOM_DOMAIN}:443:${ip}" "$url" 2>/dev/null; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 # Verify live endpoint (allow time for initial TLS cert provisioning).
 ok=0
 for attempt in $(seq 1 12); do
-  if body="$(curl -fsS -m 10 "https://${CUSTOM_DOMAIN}/healthz" 2>/dev/null)"; then
+  if body="$(fetch_healthz)"; then
     if printf '%s' "$body" | grep -q '"accepting_submissions":true'; then
       echo "deploy: verified https://${CUSTOM_DOMAIN}/healthz -> ${body}"
       ok=1
