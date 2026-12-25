@@ -268,16 +268,22 @@ export async function validateSubmission(payload, taxonomyData, now = new Date()
           details.push(`unsupported identifier namespace: ${ns}`);
           continue;
         }
-        if (!Array.isArray(rawVals)) {
-          details.push(`identifiers.${ns} must be an array`);
+        const vals =
+          typeof rawVals === "string"
+            ? [rawVals]
+            : Array.isArray(rawVals)
+              ? rawVals
+              : null;
+        if (vals === null) {
+          details.push(`identifiers.${ns} must be a string or array`);
           continue;
         }
-        if (rawVals.length > 20) {
+        if (vals.length > 20) {
           details.push(`identifiers.${ns} must contain at most 20 items`);
           continue;
         }
         const cleaned = [];
-        for (const v of rawVals) {
+        for (const v of vals) {
           if (typeof v !== "string") {
             details.push(`identifiers.${ns} values must be strings`);
             continue;
@@ -304,7 +310,7 @@ export async function validateSubmission(payload, taxonomyData, now = new Date()
             isbn10Set.add(norm);
             isbn13Set.add(isbn10To13(norm));
           } else if (ns === "openlibrary_work") {
-            const norm = trimmed.toUpperCase();
+            const norm = trimmed.replace(/^\/works\//i, "").toUpperCase();
             if (!OL_WORK_RE.test(norm)) {
               details.push(`invalid openlibrary_work: ${trimmed}`);
               continue;

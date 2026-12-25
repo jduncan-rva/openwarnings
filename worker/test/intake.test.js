@@ -166,6 +166,47 @@ test("validateSubmission enforces CC0, original_observation, ISBNs, notes, and c
   assert.equal(resolved.value.warnings[0].id, "animals.death");
 });
 
+test("validateSubmission accepts scalar identifiers and /works/ prefix from OnShelf", async () => {
+  const now = new Date("2026-12-25T15:00:00Z");
+  const firstWarning = taxonomyData.warnings.find((w) => !w.deprecated).id;
+  const res = await validateSubmission(
+    {
+      media_type: "book",
+      title: "The Hobbit",
+      creators: [{ name: "J.R.R. Tolkien", role: "author" }],
+      release_year: 1937,
+      identifiers: {
+        isbn13: "9780547928227",
+        isbn10: "054792822X",
+        openlibrary_work: "/works/OL262758W",
+      },
+      warnings: [{ id: firstWarning, severity: "minor", note: "Brief scene." }],
+      client: "onshelf/v2026.12.25",
+      cc0_confirmed: true,
+      original_observation: true,
+    },
+    taxonomyData,
+    now,
+  );
+  assert.equal(res.ok, true, JSON.stringify(res));
+  assert.deepEqual(res.value.identifiers.isbn13, ["9780547928227"]);
+  assert.deepEqual(res.value.identifiers.isbn10, ["054792822X"]);
+  assert.deepEqual(res.value.identifiers.openlibrary_work, ["OL262758W"]);
+  const yaml = serializeContributionYAML(res.value);
+  assert.match(yaml, /isbn13:\n    - "9780547928227"/);
+
+  const invalidType = await validateSubmission(
+    validPayload({
+      identifiers: { isbn13: 12345 },
+      warnings: [{ id: firstWarning }],
+    }),
+    taxonomyData,
+    now,
+  );
+  assert.equal(invalidType.ok, false);
+  assert.ok(invalidType.details.some((d) => d.includes("must be a string or array")));
+});
+
 test("HTTP guards: 415 content-type, 413 body limit, 401 optional auth token", async () => {
   resetMemoryRateLimits();
   const handle = createHandler({
