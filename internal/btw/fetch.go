@@ -66,11 +66,13 @@ func NewClient(opts FetchOptions) *Client {
 		ua = DefaultUserAgent
 	}
 	delay := opts.Delay
-	if delay == 0 {
-		delay = DefaultDelay
-	}
-	if !opts.AllowFast && delay < MinDelay {
-		delay = MinDelay
+	if !opts.AllowFast {
+		if delay == 0 {
+			delay = DefaultDelay
+		}
+		if delay < MinDelay {
+			delay = MinDelay
+		}
 	}
 	hc := opts.HTTPClient
 	if hc == nil {
@@ -151,7 +153,7 @@ func Fetch(ctx context.Context, opts FetchOptions) (FetchResult, error) {
 		}
 		pageIDs, err = client.listRecentChangedBooks(ctx, state.LastSyncAt)
 	} else {
-		pageIDs, err = client.listCategoryBooks(ctx)
+		pageIDs, err = client.listCategoryBooks(ctx, opts.Limit, pagesDir, opts.Force)
 	}
 	if err != nil {
 		return FetchResult{}, err
@@ -213,9 +215,10 @@ func Fetch(ctx context.Context, opts FetchOptions) (FetchResult, error) {
 	return res, nil
 }
 
-func (c *Client) listCategoryBooks(ctx context.Context) ([]int, error) {
+func (c *Client) listCategoryBooks(ctx context.Context, limit int, pagesDir string, force bool) ([]int, error) {
 	seen := make(map[int]bool)
 	var ids []int
+	fetchable := 0
 	cont := ""
 	for {
 		params := url.Values{
@@ -245,6 +248,18 @@ func (c *Client) listCategoryBooks(ctx context.Context) ([]int, error) {
 			if m.PageID > 0 && !seen[m.PageID] {
 				seen[m.PageID] = true
 				ids = append(ids, m.PageID)
+				if force {
+					fetchable++
+				} else {
+					target := filepath.Join(pagesDir, fmt.Sprintf("%d.json", m.PageID))
+					if _, statErr := os.Stat(target); statErr != nil {
+						fetchable++
+					}
+				}
+				if limit > 0 && fetchable >= limit {
+					sort.Ints(ids)
+					return ids, nil
+				}
 			}
 		}
 		if payload.Continue.CMContinue == "" {
