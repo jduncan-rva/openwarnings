@@ -69,7 +69,7 @@ warnings:
     domain: animals
     label: Animal abuse
     description: Cruelty, neglect, fighting, or intentional violence directed at animals.
-    aliases: ["animal cruelty", "violence against animals", "animal cruelty and abuse", "animal harm", "dog fighting", "mistreatment of animals"]
+    aliases: ["animal cruelty", "violence against animals", "animal cruelty and abuse", "animal harm", "animal violence", "animal killing", "animal mutilation", "animal sacrifice", "dog fighting", "mistreatment of animals"]
   - id: animals.injury
     domain: animals
     label: Animal injury or illness
@@ -99,7 +99,7 @@ warnings:
     domain: violence
     label: Graphic violence
     description: Explicit, intense, or detailed depictions of physical violence.
-    aliases: ["extreme violence", "brutal violence", "explicit violence", "graphic depictions of violence", "violence"]
+    aliases: ["extreme violence", "brutal violence", "explicit violence", "graphic depictions of violence", "violence", "general warning for violence", "graphic death", "disturbing imagery"]
   - id: violence.blood-gore
     domain: violence
     label: Blood and gore
@@ -109,7 +109,7 @@ warnings:
     domain: violence
     label: Murder
     description: Murder, homicide, or attempted murder.
-    aliases: ["attempted murder", "homicide", "killing", "execution", "murder and attempted murder", "manslaughter", "serial killer"]
+    aliases: ["attempted murder", "homicide", "killing", "execution", "murder and attempted murder", "murder & attempted murder", "murders", "infanticide", "child serial murder", "manslaughter", "serial killer"]
   - id: violence.physical-assault
     domain: violence
     label: Physical assault
@@ -135,7 +135,7 @@ warnings:
     domain: violence
     label: Weapon violence
     description: Violence involving knives, blades, axes, or blunt weapons.
-    aliases: ["knife violence", "stabbing", "sword violence", "axe violence", "knife, sword & axe violence", "blunt force", "axes", "knives"]
+    aliases: ["knife violence", "stabbing", "sword violence", "axe violence", "knife, sword & axe violence", "blunt force", "axes", "knives", "weapons"]
   - id: violence.kidnapping
     domain: violence
     label: Kidnapping
@@ -145,7 +145,7 @@ warnings:
     domain: violence
     label: Captivity
     description: Prolonged confinement, imprisonment, or incarceration.
-    aliases: ["confinement", "imprisonment", "incarceration", "prison", "captivity and confinement"]
+    aliases: ["confinement", "imprisonment", "incarceration", "prison", "captivity and confinement", "captivity & confinement"]
   - id: violence.stalking
     domain: violence
     label: Stalking
@@ -155,7 +155,7 @@ warnings:
     domain: violence
     label: Strangulation or suffocation
     description: Choking, asphyxia, strangulation, or suffocation.
-    aliases: ["choking", "suffocation", "asphyxia", "asphyxiation", "garrotting", "strangled"]
+    aliases: ["choking", "suffocation", "asphyxia", "asphyxiation", "garrotting", "strangled", "strangulation"]
   - id: violence.hanging-lynching
     domain: violence
     label: Hanging or lynching
@@ -165,7 +165,7 @@ warnings:
     domain: violence
     label: Fire or arson
     description: Intentional fire-setting, house fires, or burning alive.
-    aliases: ["fire", "arson", "house fire", "burned alive", "burning alive", "immolation"]
+    aliases: ["fire", "arson", "house fire", "burning", "fire injury", "burns", "burned alive", "burning alive", "immolation"]
   - id: violence.poisoning
     domain: violence
     label: Poisoning
@@ -215,7 +215,7 @@ warnings:
     domain: violence
     label: Explosions or bombings
     description: Bombs, blasts, or accidental explosions.
-    aliases: ["explosions", "explosion", "bombing", "bomb", "acid attack", "vitriolage", "stoning", "lapidation", "whipping", "flogging"]
+    aliases: ["explosions", "explosion", "bombing", "bomb", "bombs", "electrocution", "acid attack", "vitriolage", "stoning", "lapidation", "whipping", "flogging"]
 
   # =========================================================================
   # 3. sexual
@@ -224,7 +224,7 @@ warnings:
     domain: sexual
     label: Rape
     description: Explicit or implied non-consensual sexual penetration.
-    aliases: ["gang rape", "rape/non-con", "non-con", "non-consensual sex", "sexual violence", "rape threats"]
+    aliases: ["gang rape", "date rape", "rape/non-con", "non-con", "non-consensual sex", "sexual violence", "rape threats"]
   - id: sexual.assault
     domain: sexual
     label: Sexual assault
@@ -254,7 +254,7 @@ warnings:
     domain: sexual
     label: Child sexual abuse or grooming
     description: Sexual abuse, exploitation, or grooming of minors.
-    aliases: ["csa", "child sexual abuse", "childhood sexual assault", "child molestation", "grooming", "pedophilia", "paedophilia", "underage sexual content", "underage sex"]
+    aliases: ["csa", "child sexual abuse", "child sexual assault", "childhood sexual assault", "child molestation", "child rape", "child trafficking", "grooming", "pedophilia", "paedophilia", "underage sexual content", "underage sex"]
   - id: sexual.statutory-rape
     domain: sexual
     parent: sexual.csa-grooming
@@ -270,7 +270,7 @@ warnings:
     domain: sexual
     label: Sex trafficking
     description: Human trafficking, sexual slavery, or forced prostitution.
-    aliases: ["sex slavery", "human trafficking", "forced prostitution", "forced sex work"]
+    aliases: ["trafficking", "sex slavery", "sexual slavery", "human trafficking", "forced prostitution", "forced sex work"]
   - id: sexual.revenge-porn
     domain: sexual
     label: Image-based sexual abuse
@@ -280,7 +280,7 @@ warnings:
     domain: sexual
     label: Explicit sexual content
     description: Graphic on-page depictions of consensual sexual activity.
-    aliases: ["sexual content", "sex", "sex scenes", "sex on-page", "nudity", "explicit sex", "sexually explicit scenes", "oral sex", "erotica", "smut", "open door romance"]
+    aliases: ["sexual content", "sex", "sex scenes", "sex on-page", "nudity", "explicit sex", "sexually explicit content", "sexually explicit scenes", "sexually explicit scene", "sexual situations", "sexual themes", "oral sex", "masturbation", "bondage", "erotica", "smut", "open door romance"]
   - id: sexual.sex-work
     domain: sexual
     label: Sex work
@@ -313,7 +313,7 @@ warnings:
     domain: abuse
     label: Child abuse or neglect
     description: Physical, emotional abuse, or severe neglect of a child.
-    aliases: ["child abuse", "child neglect", "child endangerment", "parental neglect", "abusive parents", "parental abuse", "child maltreatment"]
+    aliases: ["child abuse", "child neglect", "child endangerment", "parental neglect", "abusive parent", "abusive parents", "absent parent", "toxic parents", "parental abuse", "child maltreatment"]
   - id: abuse.domestic
     domain: abuse
     label: Domestic abuse
@@ -354,7 +354,7 @@ warnings:
     domain: abuse
     label: Infidelity
     description: Cheating, affairs, or romantic betrayal.
-    aliases: ["cheating", "affair", "adultery", "unfaithfulness"]
+    aliases: ["cheating", "affair", "affairs", "adultery", "unfaithfulness"]
   - id: abuse.forced-marriage
     domain: abuse
     label: Forced or arranged marriage
@@ -404,12 +404,12 @@ warnings:
     domain: mental-health
     label: Mental illness
     description: General or unspecified mental illness or psychological distress.
-    aliases: ["mental health", "mental health issues", "mental breakdown", "psychological distress"]
+    aliases: ["mental health", "mental health issues", "mental health struggles", "mental breakdown", "psychological distress"]
   - id: mental-health.suicide
     domain: mental-health
     label: Suicide
     description: Death by suicide or suicide attempt.
-    aliases: ["attempted suicide", "suicide attempt", "suicidal attempt", "dies by suicide", "suicide and attempted suicide"]
+    aliases: ["attempted suicide", "suicide attempt", "suicide attempts", "suicidal attempt", "dies by suicide", "suicide and attempted suicide"]
   - id: mental-health.suicidal-ideation
     domain: mental-health
     label: Suicidal ideation
@@ -435,7 +435,7 @@ warnings:
     parent: mental-health.anxiety
     label: Panic attacks
     description: Depictions of acute panic or anxiety attacks.
-    aliases: ["panic attack", "anxiety attack", "anxiety attacks", "hyperventilation"]
+    aliases: ["panic attack", "anxiety attack", "anxiety attacks", "anxiety & anxiety attacks", "hyperventilation"]
   - id: mental-health.ptsd
     domain: mental-health
     label: PTSD
@@ -450,7 +450,7 @@ warnings:
     domain: mental-health
     label: Body dysmorphia or dysphoria
     description: Intense distress regarding physical appearance or gender dysphoria.
-    aliases: ["body dysmorphia", "gender dysphoria", "dysphoria", "dysmorphia"]
+    aliases: ["body dysmorphia", "body-image issues", "gender dysphoria", "dysphoria", "dysmorphia"]
   - id: mental-health.dissociation
     domain: mental-health
     label: Dissociation
@@ -465,7 +465,7 @@ warnings:
     domain: mental-health
     label: Psychiatric hospitalization
     description: Inpatient mental health treatment, asylums, or involuntary commitment.
-    aliases: ["mental institution", "asylum", "psych ward", "psychiatric hospital", "involuntary commitment", "institutionalization", "forced institutionalisation", "forced institutionalization", "electro-therapy"]
+    aliases: ["mental institution", "mental health hospitalization", "asylum", "psych ward", "psychiatric hospital", "involuntary commitment", "institutionalization", "forced institutionalisation", "forced institutionalization", "electro-therapy"]
   - id: mental-health.ocd
     domain: mental-health
     label: OCD
@@ -525,7 +525,7 @@ warnings:
     parent: death-grief.death
     label: Death of a child
     description: Death of an infant, child, or minor character.
-    aliases: ["child death", "child murder", "kids dying", "kid dies", "death of a baby", "infant death"]
+    aliases: ["child death", "child murder", "child loss", "kids dying", "kid dies", "death of a baby", "infant death"]
   - id: death-grief.parent-death
     domain: death-grief
     parent: death-grief.death
@@ -537,7 +537,7 @@ warnings:
     parent: death-grief.death
     label: Death of a loved one
     description: Death of a spouse, partner, grandparent, or close loved one.
-    aliases: ["death of a partner", "death of a spouse", "death of a grandparent", "death of a family member", "death of family", "familial death", "loss of a loved one", "loss of loved one", "death of loved one", "death of loved ones", "widowhood"]
+    aliases: ["death of a partner", "death of a spouse", "death of spouse", "death of a grandparent", "death of a family member", "death of family member", "death of family members", "death of family", "death of sibling", "familial death", "loss of a loved one", "loss of loved one", "loss of loved ones", "death of loved one", "death of loved ones", "widowhood"]
   - id: death-grief.major-character-death
     domain: death-grief
     parent: death-grief.death
@@ -553,7 +553,7 @@ warnings:
     domain: death-grief
     label: Dead bodies
     description: Discovery or depiction of corpses, cadavers, or human remains.
-    aliases: ["corpse", "corpses", "bones", "skeletons", "body parts", "human remains", "dead body", "cadaver"]
+    aliases: ["corpse", "corpses", "corpse description", "corpse descriptions", "bones", "skeletons", "body parts", "dead bodies & body parts", "human remains", "dead body", "cadaver"]
   - id: death-grief.buried-alive
     domain: death-grief
     label: Buried alive
@@ -577,7 +577,7 @@ warnings:
     domain: substance
     label: Alcohol abuse
     description: Alcoholism, heavy drinking, or alcohol-related harm.
-    aliases: ["alcoholism", "alcohol", "alcohol use", "alcohol consumption", "drinking", "binge drinking", "alcoholic parent", "drunkenness"]
+    aliases: ["alcoholism", "alcohol", "alcohol use", "alcohol consumption", "drinking", "heavy drinking", "binge drinking", "alcoholic parent", "drunkenness"]
   - id: substance.drug-abuse
     domain: substance
     label: Drug abuse
@@ -621,7 +621,7 @@ warnings:
     domain: medical
     label: Amputation or dismemberment
     description: Loss or severing of limbs or appendages.
-    aliases: ["amputation", "dismemberment", "loss of limb", "severed limb"]
+    aliases: ["amputation", "dismemberment", "loss of limb", "loss of limbs", "severed limb"]
   - id: medical.decapitation
     domain: medical
     label: Decapitation
@@ -636,7 +636,7 @@ warnings:
     domain: medical
     label: Cannibalism
     description: Consumption of human flesh.
-    aliases: ["eating humans", "anthropophagy"]
+    aliases: ["eating humans", "consumption of human flesh", "anthropophagy"]
   - id: medical.emesis
     domain: medical
     label: Vomiting
@@ -686,12 +686,12 @@ warnings:
     domain: medical
     label: Hospitalization
     description: Emergency rooms, ICUs, hospital stays, or medical trauma.
-    aliases: ["hospital", "hospitals", "hospitalisation", "hospital scenes", "medical content", "medical trauma", "icu", "anaphylaxis", "severe allergy"]
+    aliases: ["hospital", "hospitals", "hospitalisation", "hospital scenes", "medical content", "medical trauma", "medical emergency", "icu", "anaphylaxis", "anaphylactic shock", "severe allergy"]
   - id: medical.illness-injury
     domain: medical
     label: Physical illness or injury
     description: General physical illness, disease, injury, or medical violence.
-    aliases: ["illness", "injury", "physical injuries", "broken bones", "diseases", "disease", "medical violence"]
+    aliases: ["illness", "injury", "wounds", "physical injuries", "broken bones", "diseases", "disease", "medical violence"]
   - id: medical.surgery
     domain: medical
     label: Surgery
@@ -765,7 +765,7 @@ warnings:
     domain: pregnancy
     label: Childbirth
     description: Graphic or traumatic labor and delivery scenes.
-    aliases: ["birth", "premature birth", "pre-mature birth", "labor", "delivery", "traumatic birth", "c-section", "postpartum"]
+    aliases: ["birth", "child birth", "premature birth", "pre-mature birth", "labor", "delivery", "traumatic birth", "c-section", "postpartum"]
   - id: pregnancy.involuntary-pregnancy
     domain: pregnancy
     label: Involuntary pregnancy
@@ -805,7 +805,7 @@ warnings:
     parent: discrimination.racism
     label: White supremacy
     description: White supremacist ideology, organizations, or extremists.
-    aliases: ["kkk", "ku klux klan", "neo-nazi", "white nationalism", "nazis"]
+    aliases: ["kkk", "ku klux klan", "neo-nazi", "white nationalism", "nazis", "nazi imagery"]
   - id: discrimination.antisemitism
     domain: discrimination
     label: Antisemitism
@@ -852,7 +852,7 @@ warnings:
     domain: discrimination
     label: Sexism or misogyny
     description: Gender-based prejudice, stereotyping, or hostility against women.
-    aliases: ["sexism", "misogyny", "patriarchal oppression", "gender discrimination"]
+    aliases: ["sexism", "misogyny", "sexism & misogyny", "toxic masculinity", "chauvinism", "patriarchal oppression", "gender discrimination"]
   - id: discrimination.ableism
     domain: discrimination
     label: Ableism
@@ -862,7 +862,7 @@ warnings:
     domain: discrimination
     label: Fatphobia or body shaming
     description: Weight stigma, fat jokes, or shaming of body size.
-    aliases: ["fatphobia", "fat shaming", "body shaming", "body-shaming", "fat jokes", "weight stigma", "weight loss talk"]
+    aliases: ["fatphobia", "fat shaming", "fatshaming", "body shaming", "body-shaming", "fat jokes", "weight stigma", "weight loss talk"]
   - id: discrimination.classism
     domain: discrimination
     label: Classism
@@ -882,12 +882,12 @@ warnings:
     domain: discrimination
     label: Hate crimes
     description: Crimes motivated by bias against a protected identity group.
-    aliases: ["hate crime", "bias crime", "hate speech", "targeted violence"]
+    aliases: ["hate crime", "bias crime", "hate speech", "racial violence", "targeted violence"]
   - id: discrimination.slurs
     domain: discrimination
     label: Slurs
     description: Use of racial, homophobic, ableist, or other derogatory slurs.
-    aliases: ["racial slurs", "racist slurs", "homophobic slurs", "transphobic slurs", "transphobic language", "ableist slurs", "ableist language", "derogatory language", "swearing", "cursing", "language", "profanity"]
+    aliases: ["slur", "racial slur", "racial slurs", "racist slurs", "n-word", "homophobic slurs", "transphobic slurs", "transphobic language", "ableist slurs", "ableist language", "derogatory language", "strong language", "swearing", "some swearing", "cursing", "language", "profanity"]
   - id: discrimination.religious-persecution
     domain: discrimination
     label: Religious persecution
