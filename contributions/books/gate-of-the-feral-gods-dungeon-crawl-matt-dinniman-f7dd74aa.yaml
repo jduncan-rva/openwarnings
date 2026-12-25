@@ -1,0 +1,14 @@
+media_type: "book"
+title: "The Gate of the Feral Gods: Dungeon Crawler Carl, Book 4"
+creators:
+  - name: "Matt Dinniman"
+    role: "author"
+release_year: 2021
+identifiers:
+  openlibrary_work:
+    - "OL24848267W"
+warnings:
+  - id: "violence.graphic"
+    severity: "unknown"
+    updated_at: "2026-12-25T20:46:31Z"
+    note: "Heavy Fantasy Violence"
