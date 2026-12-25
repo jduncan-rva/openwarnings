@@ -35,6 +35,18 @@
         "resources": { "cpu": 2, "memory_mb": 1024 },
         "command": "node --test site/test/*.test.mjs && node site/scripts/validate.mjs"
       }
+    ],
+    "builds": [
+      {
+        "name": "site-bundle",
+        "paths": ["site/**", "taxonomy/**", ".wedgwood"],
+        "image": "@default/wedgwood/stack-node:latest",
+        "resources": { "cpu": 1, "memory_mb": 1024 },
+        "command": "./site/scripts/build.sh",
+        "outputs": {
+          "site-bundle": { "kind": "file", "path": "dist/openwarnings-site.tar.gz" }
+        }
+      }
     ]
   },
   "environments": {
@@ -53,6 +65,25 @@
           "action": "deploy",
           "secrets": ["onshelf-cloudflare", "openwarnings-github-token"],
           "command": "./worker/deploy.sh"
+        }
+      ]
+    },
+    "site": {
+      "kind": "podman",
+      "target": "apps",
+      "url": "https://openwarnings.cc",
+      "image": "@default/wedgwood/stack-node:latest",
+      "timeout_minutes": 15,
+      "triggers": ["ci", "manual"],
+      "paths": ["site/**", "taxonomy/**", ".wedgwood"],
+      "uses": ["site-bundle"],
+      "bindings": { "secrets": ["onshelf-cloudflare"] },
+      "steps": [
+        {
+          "name": "deploy",
+          "action": "deploy",
+          "secrets": ["onshelf-cloudflare"],
+          "command": "./site/scripts/deploy.sh"
         }
       ]
     }
