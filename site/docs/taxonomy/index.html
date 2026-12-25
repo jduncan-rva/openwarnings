@@ -105,11 +105,202 @@
     <div class="ow-docs-main">
       <article class="ow-docs-article" data-docs-content>
         <h1>Taxonomy, sources &amp; licensing</h1>
-        <p class="ow-lead">Reference for the 12 canonical domains, rollup rules, upstream open sources, and licensing boundaries.</p>
+        <p class="ow-lead">Reference for the 12 canonical warning domains, immutability and rollup rules, open-licensed upstream sources, and the MIT / CC0-1.0 licensing boundary.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, browse <a href="/data/taxonomy.json">taxonomy.json</a> or <a href="https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml">taxonomy.yaml on GitHub</a>.</p>
+        <section aria-labelledby="canonical-taxonomy">
+          <h2 id="canonical-taxonomy">Canonical taxonomy (v0.1.0)</h2>
+          <p>The source of truth for all warning IDs lives in <a href="https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml"><code>taxonomy/taxonomy.yaml</code></a> and is compiled into <a href="/data/taxonomy.json"><code>taxonomy.json</code></a> for apps, validators, and the site. Version <code>0.1.0</code> defines <strong>12 domains</strong> and <strong>193 canonical warnings</strong>, including 17 parent-linked leaf warnings and 1 media-scoped warning.</p>
+          <p>To search, filter by domain, or inspect aliases and parent relationships interactively, use the <a href="/#explorer">Taxonomy Explorer</a> on the overview page.</p>
+        </section>
+
+        <section aria-labelledby="twelve-domains">
+          <h2 id="twelve-domains">The 12 domains</h2>
+          <p>Every warning ID belongs to one of these 12 top-level domains:</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Domain ID</th>
+                  <th scope="col">Label</th>
+                  <th scope="col">Warnings</th>
+                  <th scope="col">Scope</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="ow-id">animals</code></td>
+                  <td>Animals</td>
+                  <td class="ow-tabular">9</td>
+                  <td>Harm, abuse, death, illness, or violence involving animals.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">violence</code></td>
+                  <td>Violence &amp; Crime</td>
+                  <td class="ow-tabular">24</td>
+                  <td>Physical violence, gore, weapons, crime, captivity, and severe accidents.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">sexual</code></td>
+                  <td>Sexual Content &amp; Violence</td>
+                  <td class="ow-tabular">15</td>
+                  <td>Sexual assault, coercion, exploitation, abuse, and explicit sexual content.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">abuse</code></td>
+                  <td>Abuse &amp; Relationships</td>
+                  <td class="ow-tabular">19</td>
+                  <td>Interpersonal abuse, neglect, manipulation, betrayal, and harmful relationship dynamics.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">mental-health</code></td>
+                  <td>Mental Health &amp; Self-Harm</td>
+                  <td class="ow-tabular">22</td>
+                  <td>Suicide, self-harm, psychological distress, mental illness, and memory or cognitive conditions.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">death-grief</code></td>
+                  <td>Death &amp; Grief</td>
+                  <td class="ow-tabular">10</td>
+                  <td>Human deaths, bereavement, missing persons, corpses, and burial trauma.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">substance</code></td>
+                  <td>Substances &amp; Addiction</td>
+                  <td class="ow-tabular">7</td>
+                  <td>Alcohol, drugs, addiction, drugging, and overdose.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">medical</code></td>
+                  <td>Medical &amp; Bodily Harm</td>
+                  <td class="ow-tabular">24</td>
+                  <td>Bodily trauma, horror, illness, medical procedures, starvation, and involuntary treatment.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">pregnancy</code></td>
+                  <td>Pregnancy &amp; Childbirth</td>
+                  <td class="ow-tabular">11</td>
+                  <td>Pregnancy, loss, childbirth, fertility, sterilization, and involuntary adoption.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">discrimination</code></td>
+                  <td>Discrimination &amp; Oppression</td>
+                  <td class="ow-tabular">27</td>
+                  <td>Systemic oppression, bigotry, hate speech, harassment, and socioeconomic harm.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">war</code></td>
+                  <td>War &amp; Atrocities</td>
+                  <td class="ow-tabular">10</td>
+                  <td>Armed conflict, genocide, colonialism, terrorism, and mass violence.</td>
+                </tr>
+                <tr>
+                  <td><code class="ow-id">disasters-phobias</code></td>
+                  <td>Disasters, Horror &amp; Phobias</td>
+                  <td class="ow-tabular">15</td>
+                  <td>Natural disasters, sensory triggers, common phobias, and supernatural dread.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="immutability-and-rollup">
+          <h2 id="immutability-and-rollup">Immutability &amp; rollup rules</h2>
+          <p>Downstream apps rely on warning IDs staying meaningful over time. The specification enforces strict rules for both taxonomy entries and work-level assertion rollups:</p>
+          <h3 id="taxonomy-entry-rules">Taxonomy entry rules</h3>
+          <ul>
+            <li><strong>Two-level hierarchy:</strong> Every warning ID uses the form <code>&lt;domain&gt;.&lt;slug&gt;</code> with lowercase ASCII letters, digits, and hyphens (for example, <code>animals.dog-death</code>).</li>
+            <li><strong>Immutability:</strong> Once published, a warning ID is never renamed or reused for a different concept. Retiring an ID sets <code>deprecated: true</code> and points <code>replaced_by</code> to its successor so older datasets remain readable.</li>
+            <li><strong>Optional parent rollup:</strong> A specific leaf term can declare a broader <code>parent</code> in the taxonomy (such as <code>animals.dog-death</code> → <code>animals.death</code>, or <code>mental-health.panic-attacks</code> → <code>mental-health.anxiety</code>). Consumers can display or filter at either the specific leaf level or the parent level.</li>
+            <li><strong>Media applicability:</strong> Omitting <code>media_types</code> means a warning applies to all media types (<code>["*"]</code>). Media-specific entries declare explicit applicability—for instance, <code>disasters-phobias.flashing-lights</code> sets <code>["movie", "tv_series", "tv_episode", "game"]</code>.</li>
+            <li><strong>Alias uniqueness:</strong> Normalized labels and aliases must be globally unique across all non-deprecated warnings. Running <code>openwarnings validate</code> fails on any collision.</li>
+          </ul>
+          <h3 id="work-warning-rollup">Work-level assertion rollup</h3>
+          <p>When multiple assertions on a single work share the same <code>warning_id</code>, the distilled <code>warnings</code> entry is computed deterministically:</p>
+          <ul>
+            <li><code>severity</code> takes the highest numeric precedence observed (<code>graphic</code> 3 &gt; <code>moderate</code> 2 &gt; <code>minor</code> 1 &gt; <code>unknown</code> 0).</li>
+            <li><code>spoiler</code> is <code>true</code> if any backing assertion sets <code>spoiler: true</code>.</li>
+            <li><code>sources</code> is the sorted, deduplicated list of <code>source_id</code> values asserting that warning.</li>
+            <li><code>last_updated_at</code> is the newest non-empty <code>source_updated_at</code> timestamp, falling back to <code>ingested_at</code>.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="upstream-sources">
+          <h2 id="upstream-sources">Upstream open sources</h2>
+          <p>Published OpenWarnings releases draw only from open-licensed sources and record factual assertions, identifiers, and provenance metadata—never copied wiki prose or author quote blocks.</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Source</th>
+                  <th scope="col">ID</th>
+                  <th scope="col">License</th>
+                  <th scope="col">What is extracted</th>
+                  <th scope="col">Refresh mechanism</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://www.booktriggerwarnings.com">Book Trigger Warnings</a></td>
+                  <td><code class="ow-id">btw</code></td>
+                  <td><code>GFDL-1.3-or-later</code></td>
+                  <td>Canonical warning IDs, optional severity and spoiler flags, title/author/year metadata, revision IDs, timestamps, and page URLs (zero copied prose). Raw snapshots remain in local <code>.cache/</code> and are never published.</td>
+                  <td>Polite MediaWiki API (<code>Category:Books</code> + <code>recentchanges</code>)</td>
+                </tr>
+                <tr>
+                  <td><a href="https://openlibrary.org">Open Library</a></td>
+                  <td><code class="ow-id">openlibrary</code></td>
+                  <td><code>CC0-1.0</code></td>
+                  <td>Work IDs (<code>OL...W</code>), checksum-validated <code>isbn13</code>/<code>isbn10</code>, and Wikidata QIDs matched offline by normalized title, author, and year.</td>
+                  <td>Monthly CC0 bulk dumps streamed over HTTPS (<code>resolve ol</code>)</td>
+                </tr>
+                <tr>
+                  <td>OpenWarnings Community Contributions</td>
+                  <td><code class="ow-id">community</code></td>
+                  <td><code>CC0-1.0</code></td>
+                  <td>Direct reader and author warning assertions and explicit <code>verified_none</code> reviews submitted to <code>contributions/</code>.</td>
+                  <td>Git pull requests</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <blockquote>
+            <p><strong>Closed-ToS platforms are never scraped or redistributed.</strong> Services such as The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, and Common Sense Media do not grant open bulk redistribution rights. They are excluded from published OpenWarnings datasets. Applications may still map a user’s own exports or API keys into the same canonical taxonomy via local client-side runtime adapters.</p>
+          </blockquote>
+        </section>
+
+        <section aria-labelledby="licensing-boundary">
+          <h2 id="licensing-boundary">Licensing boundary &amp; NOTICE.md</h2>
+          <p>OpenWarnings keeps code, specification/taxonomy assets, community contributions, and compiled dataset artifacts under clear, separate terms:</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Asset</th>
+                  <th scope="col">License</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Code &amp; CLI (<code>cmd/</code>, <code>internal/</code>, <code>Makefile</code>, <code>.github/</code>)</td>
+                  <td><a href="https://github.com/jduncan-rva/openwarnings/blob/main/LICENSE">MIT</a></td>
+                </tr>
+                <tr>
+                  <td>Specification, taxonomy, schemas &amp; docs (<code>SPEC.md</code>, <code>USAGE.md</code>, <code>BRAND.md</code>, <code>taxonomy/</code>, <code>schema/</code>, docs site)</td>
+                  <td><code>CC0-1.0</code></td>
+                </tr>
+                <tr>
+                  <td>Direct community contributions (<code>contributions/</code>)</td>
+                  <td><code>CC0-1.0</code></td>
+                </tr>
+                <tr>
+                  <td>Release artifacts (<code>works.jsonl.gz</code>, <code>openwarnings.sqlite.gz</code>)</td>
+                  <td>Per-source provenance documented in the generated <code>NOTICE.md</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>When packing a release, <code>openwarnings pack</code> generates a <code>NOTICE.md</code> file listing every upstream source included in that release along with its license and attribution link. Consumers redistributing an OpenWarnings dataset artifact should keep <code>NOTICE.md</code> alongside it so downstream users can trace every claim back to its source and license.</p>
         </section>
       </article>
 

@@ -105,11 +105,225 @@
     <div class="ow-docs-main">
       <article class="ow-docs-article" data-docs-content>
         <h1>Overview &amp; core concepts</h1>
-        <p class="ow-lead">An introduction to OpenWarnings’ shared taxonomy, severity model, review statuses, and provenance principles.</p>
+        <p class="ow-lead">OpenWarnings is an open, versioned content-warning specification, canonical taxonomy, and reproducible dataset pipeline built for self-hosted libraries and reading apps.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read the canonical <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">v0.1 specification</a> or <a href="https://github.com/jduncan-rva/openwarnings/blob/main/README.md">README on GitHub</a>.</p>
+        <section aria-labelledby="what-openwarnings-is">
+          <h2 id="what-openwarnings-is">What OpenWarnings is</h2>
+          <p>OpenWarnings provides a shared, spoiler-free vocabulary for recording what sensitive themes appear in a creative work, how severe each depiction is, and which source reported it. The project ships three pieces in one repository:</p>
+          <ul>
+            <li>A <strong>v0.1 specification</strong> (<code>SPEC.md</code>, schema version <code>0.1.0</code>) defining work records, deterministic IDs, severity levels, review statuses, and SQLite tables.</li>
+            <li>A <strong>canonical taxonomy</strong> (<code>taxonomy/taxonomy.yaml</code>, version <code>0.1.0</code>) released under <code>CC0-1.0</code> with 12 domains and 193 warning identifiers.</li>
+            <li>A <strong>zero-CGO Go toolchain</strong> that validates the taxonomy and community contributions, fetches open-licensed upstream records politely, resolves identifiers against Open Library bulk dumps, distills factual assertions, and packs read-only release artifacts (<code>works.jsonl.gz</code> and <code>openwarnings.sqlite.gz</code>).</li>
+          </ul>
+          <p><a href="https://github.com/jduncan-rva/onshelf">OnShelf</a> is OpenWarnings’ reference consumer—not its parent product. OpenWarnings is designed to be adopted independently by any catalog, reading app, library tool, or publisher workflow.</p>
+          <p>It is explicitly <em>not</em> a censorship board, an age-rating authority, or a store of scraped plot summaries. Warnings are categorical, auditable assertions—never fuzzy embeddings or copied prose.</p>
+        </section>
+
+        <section aria-labelledby="why-a-shared-taxonomy">
+          <h2 id="why-a-shared-taxonomy">Why a shared taxonomy matters</h2>
+          <p>Content warnings lose much of their value when every app and wiki invents its own free-text labels. One source writes <em>“dog dies”</em>, another writes <em>“pet death”</em>, and a third buries the detail inside a paragraph of plot spoilers.</p>
+          <p>OpenWarnings maps inconsistent upstream labels onto stable, hierarchical two-level identifiers of the form <code>&lt;domain&gt;.&lt;slug&gt;</code> (for example, <code>animals.dog-death</code> or <code>mental-health.self-harm</code>). That gives apps deterministic filtering, consistent display names, and clean parent-level rollups while keeping spoiler details out of default views.</p>
+          <p>Browse all 12 domains and 193 canonical terms in the <a href="/#explorer">Taxonomy Explorer</a> or read the full <a href="/docs/taxonomy/">Taxonomy, sources &amp; licensing</a> reference.</p>
+        </section>
+
+        <section aria-labelledby="severity-scale">
+          <h2 id="severity-scale">The four severity levels</h2>
+          <p>Severity follows a StoryGraph-aligned, four-level scale. Each level has an explicit numeric precedence used when combining assertions from multiple sources, paired with a stepped meter so meaning never depends on color alone.</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Precedence</th>
+                  <th scope="col">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-graphic">
+                      <span class="ow-meter" aria-hidden="true">
+                        <span class="ow-meter-bar is-filled"></span>
+                        <span class="ow-meter-bar is-filled"></span>
+                        <span class="ow-meter-bar is-filled"></span>
+                      </span>
+                      <span>Graphic</span>
+                    </span>
+                    <code class="ow-id">graphic</code>
+                  </td>
+                  <td class="ow-tabular">3</td>
+                  <td>Explicit, detailed, intense, or central depiction.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-moderate">
+                      <span class="ow-meter" aria-hidden="true">
+                        <span class="ow-meter-bar is-filled"></span>
+                        <span class="ow-meter-bar is-filled"></span>
+                        <span class="ow-meter-bar"></span>
+                      </span>
+                      <span>Moderate</span>
+                    </span>
+                    <code class="ow-id">moderate</code>
+                  </td>
+                  <td class="ow-tabular">2</td>
+                  <td>Clearly present and notable, without being graphic.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-minor">
+                      <span class="ow-meter" aria-hidden="true">
+                        <span class="ow-meter-bar is-filled"></span>
+                        <span class="ow-meter-bar"></span>
+                        <span class="ow-meter-bar"></span>
+                      </span>
+                      <span>Minor</span>
+                    </span>
+                    <code class="ow-id">minor</code>
+                  </td>
+                  <td class="ow-tabular">1</td>
+                  <td>Brief mention, implied, off-page, or background element.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-unknown">
+                      <span aria-hidden="true">?</span>
+                      <span>Unknown</span>
+                    </span>
+                    <code class="ow-id">unknown</code>
+                  </td>
+                  <td class="ow-tabular">0</td>
+                  <td>Source flags the topic without specifying severity.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>When more than one assertion references the same <code>warning_id</code> on a work, the rolled-up severity is the highest precedence observed across those assertions. The rolled-up <code>spoiler</code> flag is <code>true</code> if any assertion marks it as a spoiler.</p>
+        </section>
+
+        <section aria-labelledby="absence-not-safe">
+          <h2 id="absence-not-safe">Absence ≠ Safe</h2>
+          <p>Most content-warning databases blur two very different situations: a book nobody has checked yet, and a book someone reviewed and found free of cataloged warnings. OpenWarnings makes that distinction a required field—<code>warning_status</code>—on every work record.</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Meaning</th>
+                  <th scope="col">Approved copy</th>
+                  <th scope="col">Avoid</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-has-warnings">Warnings recorded</span>
+                    <code class="ow-id">has_warnings</code>
+                  </td>
+                  <td>At least one canonical warning assertion is present on the work.</td>
+                  <td>“Warnings recorded”, “Has warnings”, or the list of warning labels with severity and source.</td>
+                  <td>“Unsafe”, “Inappropriate”, “Triggering book”, “Avoid”.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-verified-none">Reviewed, none found</span>
+                    <code class="ow-id">verified_none</code>
+                  </td>
+                  <td>At least one trusted source explicitly asserts the work contains no applicable canonical warnings.</td>
+                  <td>“Reviewed, none found”, “No content warnings reported (reviewed)”.</td>
+                  <td>“Guaranteed safe”, “100% trigger-free”, “Completely harmless”.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="ow-chip ow-chip-unreviewed">Not yet reviewed</span>
+                    <code class="ow-id">unreviewed</code>
+                  </td>
+                  <td>No warnings are recorded and no source has verified the work as warning-free (including missing works).</td>
+                  <td>“Not yet reviewed”, “No warnings recorded” (or omit warning badges).</td>
+                  <td>“Safe”, “Clean”, “Trigger-free”, “All clear”, “Kid-safe”, unqualified “No warnings”.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Notice that <code>has_warnings</code> uses a calm slate-teal status tone rather than red or amber: a work with <code>has_warnings</code> might carry only a single <code>minor</code> or <code>unknown</code> mention, so status reports the presence of records without implying severity.</p>
+        </section>
+
+        <section aria-labelledby="provenance">
+          <h2 id="provenance">Honest provenance on every claim</h2>
+          <p>OpenWarnings never flattens warnings into anonymous tags. Every rolled-up warning is backed by one or more source-attributed <code>assertions</code>, and every work record includes a <code>sources</code> map describing each cited source.</p>
+          <ul>
+            <li><strong>Source identity &amp; license:</strong> Identifies whether a claim came from BookTriggerWarnings (<code>btw</code>, <code>GFDL-1.3-or-later</code>), community submissions (<code>community</code>, <code>CC0-1.0</code>), or identifier resolution via Open Library (<code>openlibrary</code>, <code>CC0-1.0</code>).</li>
+            <li><strong>Traceable metadata:</strong> Preserves <code>source_url</code>, <code>source_rev</code>, <code>source_updated_at</code>, and <code>ingested_at</code> timestamps alongside optional spoiler flags and short factual notes (capped at 240 bytes in contributions).</li>
+            <li><strong>No copied prose:</strong> Published releases extract only factual canonical IDs, optional severity and spoiler flags, title/creator/year metadata, revision IDs, timestamps, and links—never verbatim wiki prose or author quote blocks.</li>
+          </ul>
+          <p>Every published release ships a generated <code>NOTICE.md</code> attributing the exact sources included in that build, and <code>manifest.json</code> records artifact versions, counts, and SHA-256 checksums.</p>
+        </section>
+
+        <section aria-labelledby="books-first-scope">
+          <h2 id="books-first-scope">Books-first v0.1 &amp; reserved media profiles</h2>
+          <p>v0.1 is focused strictly on books. The data model is intentionally media-agnostic so future media types can be added without breaking existing IDs or schemas—but those future profiles are <strong>reserved, not yet shipped</strong>.</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Area</th>
+                  <th scope="col">Shipped in v0.1 (<code>book</code>)</th>
+                  <th scope="col">Reserved for future profiles</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>media_type</code></td>
+                  <td><code>book</code></td>
+                  <td><code>audiobook</code>, <code>movie</code>, <code>tv_series</code>, <code>tv_episode</code>, <code>game</code>, <code>podcast</code></td>
+                </tr>
+                <tr>
+                  <td>Identifier namespaces</td>
+                  <td><code>openlibrary_work</code>, <code>isbn13</code>, <code>isbn10</code>, <code>wikidata</code>, <code>asin</code></td>
+                  <td><code>imdb</code>, <code>tmdb</code>, <code>igdb</code>, <code>musicbrainz</code>, <code>rss_guid</code></td>
+                </tr>
+                <tr>
+                  <td>Assertion <code>scope</code></td>
+                  <td>Empty string (<code>""</code>), meaning the whole work</td>
+                  <td>Edition or segment scopes such as <code>"audiobook"</code>, <code>"director_cut"</code>, or <code>"s01e04"</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Work IDs are deterministic: OpenWarnings prefers <code>openlibrary_work</code> (<code>ow:book:ol:OL...W</code>), then <code>wikidata</code> (<code>ow:book:wd:Q...</code>), then <code>isbn13</code> (<code>ow:book:isbn13:...</code>), and finally a SHA-256 prefix of the normalized match key (<code>ow:book:mk:&lt;sha256-16&gt;</code>).</p>
+        </section>
+
+        <section aria-labelledby="where-to-go-next">
+          <h2 id="where-to-go-next">Where to go next</h2>
+          <p>Choose the guide that matches how you use or build with OpenWarnings:</p>
+          <div class="ow-panel">
+            <ul class="ow-link-list">
+              <li>
+                <a href="/docs/readers/">Readers</a>
+                <span class="ow-link-desc">How to read severity chips, review statuses, and spoiler flags when choosing a book.</span>
+              </li>
+              <li>
+                <a href="/docs/authors/">Authors &amp; publishers</a>
+                <span class="ow-link-desc">How to share spoiler-free content notes in a reusable, CC0-1.0 canonical format.</span>
+              </li>
+              <li>
+                <a href="/docs/contributors/">Contributors &amp; curators</a>
+                <span class="ow-link-desc">Editorial standards, spoiler caps, contribution YAML format, and taxonomy proposals.</span>
+              </li>
+              <li>
+                <a href="/docs/integrators/">App builders &amp; integrators</a>
+                <span class="ow-link-desc">SQLite lookup queries, fallback cascades, UI guardrails, and local runtime adapters.</span>
+              </li>
+              <li>
+                <a href="/docs/taxonomy/">Taxonomy, sources &amp; licensing</a>
+                <span class="ow-link-desc">The 12 canonical domains, immutability and rollup rules, upstream sources, and MIT/CC0-1.0 boundaries.</span>
+              </li>
+              <li>
+                <a href="/docs/maintainers/">Operating the pipeline</a>
+                <span class="ow-link-desc">Running validation, polite upstream fetches, Open Library stream resolution, distillation, and release packing.</span>
+              </li>
+            </ul>
+          </div>
         </section>
       </article>
 
