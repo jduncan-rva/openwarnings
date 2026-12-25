@@ -4,13 +4,17 @@
 
 - **Books-first, media-agnostic:** v0.1 defines the `book` profile, while the schema and taxonomy accommodate `audiobook`, `movie`, `tv_series`, `tv_episode`, `game`, and `podcast` without breaking changes.
 - **Zero-CGO Go toolchain:** Validates the taxonomy and direct contributions, politely fetches open-licensed upstream records, streams Open Library bulk dumps without filling disk, distills factual canonical warnings (zero copied wiki prose), and packs read-only `works.jsonl.gz` and `openwarnings.sqlite.gz` release artifacts.
-- **Reference implementation:** [OnShelf](https://github.com/jduncan-rva/onshelf) is the first application implementing the OpenWarnings taxonomy and data contract.
+- **Reference implementation:** [OnShelf](https://onshelf.cc) ([source](https://github.com/jduncan-rva/onshelf)) is the first application implementing the OpenWarnings taxonomy and data contract.
 
-## Documentation
+## Documentation & Live Links
 
+- **Website & taxonomy explorer:** [openwarnings.cc](https://openwarnings.cc/) ([docs](https://openwarnings.cc/docs/), [taxonomy JSON](https://openwarnings.cc/data/taxonomy.json), [Markdown mirror](https://openwarnings.cc/index.md), [`llms.txt`](https://openwarnings.cc/llms.txt))
+- **Contribution intake API:** [contribute.openwarnings.cc](https://contribute.openwarnings.cc) (optional in-app submission endpoint)
+- **Issue forms:** [Submit content warning](https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml) · [Propose taxonomy change](https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml)
 - [`SPEC.md`](SPEC.md) — v0.1 data format, taxonomy rules, severity rollup, `warning_status` semantics, match-key normalization, SQLite schema, and licensing boundaries.
 - [`USAGE.md`](USAGE.md) — Consumer integration guide (verified SQLite lookup queries, fallback cascade, UI rules, client runtime adapters) and maintainer refresh runbook.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — Editorial standards, taxonomy change rules, and PR checks.
+- [`BRAND.md`](BRAND.md) — Visual identity, accessibility baseline, and editorial voice for [openwarnings.cc](https://openwarnings.cc/).
 - [`contributions/README.md`](contributions/README.md) — CC0-1.0 contribution YAML format.
 
 ## Data Sources & Licenses

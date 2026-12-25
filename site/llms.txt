@@ -2,7 +2,7 @@
 
 > Open, media-agnostic, books-first (v0.1) content-warning specification and CC0-1.0 canonical taxonomy with spoiler-free records, severity levels, and honest provenance.
 
-OpenWarnings defines 12 domains and 193 canonical warnings (v0.1.0), three explicit review statuses (`has_warnings`, `verified_none`, `unreviewed`), and four severity levels (`graphic`, `moderate`, `minor`, `unknown`). OnShelf (https://onshelf.cc) is its live reference consumer, not its parent product.
+OpenWarnings defines 12 domains and 193 canonical warnings (v0.1.0), three explicit review statuses (`has_warnings`, `verified_none`, `unreviewed`), and four severity levels (`graphic`, `moderate`, `minor`, `unknown`). OnShelf (https://onshelf.cc, source: https://github.com/jduncan-rva/onshelf) is its live reference consumer, not its parent product.
 
 Key principles:
 - Spoiler-free by default: concise factual labels without plot twists or ending details.
@@ -28,6 +28,7 @@ Key principles:
 - [README](https://github.com/jduncan-rva/openwarnings/blob/main/README.md): Project overview, sources, licensing, and quickstart
 - [SPEC.md](https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md): v0.1 data format, taxonomy rules, severity rollup, and `warning_status` semantics
 - [USAGE.md](https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md): Consumer integration patterns and UI display rules
+- [CONTRIBUTING.md](https://github.com/jduncan-rva/openwarnings/blob/main/CONTRIBUTING.md): Contribution guidelines, taxonomy rules, and PR checks
 - [BRAND.md](https://github.com/jduncan-rva/openwarnings/blob/main/BRAND.md): Visual identity, accessibility baseline, and editorial voice
 - [taxonomy.yaml](https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml): Canonical taxonomy source
 - [Submit a warning](https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml): Contribute spoiler-free warnings for a work (CC0-1.0)

@@ -1,11 +1,11 @@
 # Contributing to OpenWarnings
 
-Thank you for helping build an open, factual, reusable content-warning dataset.
+Thank you for helping build an open, factual, reusable content-warning dataset. See the published [contributors guide](https://openwarnings.cc/docs/contributors/) and [authors guide](https://openwarnings.cc/docs/authors/) on [openwarnings.cc](https://openwarnings.cc/).
 
 ## Ways to Contribute
 
-1. **Add or update warnings for a work** via a YAML file under `contributions/<media_type>/` (see [`contributions/README.md`](contributions/README.md)) or by opening a **Submit content warning** issue. Authors submitting warnings for their own books are especially welcome.
-2. **Propose taxonomy improvements** in [`taxonomy/taxonomy.yaml`](taxonomy/taxonomy.yaml) — new canonical slugs, aliases, UK/US spelling variants, or `parent` relationships — via PR or the **Propose taxonomy change** issue form.
+1. **Add or update warnings for a work** via a YAML file under `contributions/<media_type>/` (see [`contributions/README.md`](contributions/README.md)), by opening a [**Submit content warning**](https://github.com/jduncan-rva/openwarnings/issues/new?template=submit-warning.yml) issue, or via the optional app-to-server intake API at [contribute.openwarnings.cc](https://contribute.openwarnings.cc). Authors submitting warnings for their own books are especially welcome.
+2. **Propose taxonomy improvements** in [`taxonomy/taxonomy.yaml`](taxonomy/taxonomy.yaml) — new canonical slugs, aliases, UK/US spelling variants, or `parent` relationships — via PR or the [**Propose taxonomy change**](https://github.com/jduncan-rva/openwarnings/issues/new?template=propose-taxonomy.yml) issue form.
 3. **Improve parsers, resolvers, and tooling** under `internal/` and `cmd/openwarnings/`.
 
 ## Licensing Requirement
@@ -37,6 +37,7 @@ All direct contributions under `contributions/`, `taxonomy/`, `schema/`, and doc
 ```sh
 make test
 go run ./cmd/openwarnings validate
+node --test site/test/*.test.mjs && node site/scripts/validate.mjs
 ```
 
-Both commands run in CI on every pull request and must pass cleanly.
+These commands run in CI on every pull request and must pass cleanly.

@@ -1,6 +1,6 @@
 # Using & Operating OpenWarnings
 
-This guide covers both **consuming** OpenWarnings releases inside an application and **operating** the local ingest/release pipeline. For formal schema definitions and normalization rules, see [`SPEC.md`](SPEC.md).
+This guide covers both **consuming** OpenWarnings releases inside an application and **operating** the local ingest/release pipeline. For formal schema definitions and normalization rules, see [`SPEC.md`](SPEC.md). Published site guides live at [openwarnings.cc/docs/integrators/](https://openwarnings.cc/docs/integrators/) and [openwarnings.cc/docs/maintainers/](https://openwarnings.cc/docs/maintainers/).
 
 ---
 
@@ -8,11 +8,11 @@ This guide covers both **consuming** OpenWarnings releases inside an application
 
 ### Choosing a Release Artifact
 
-Every release publishes a `manifest.json` with SHA-256 checksums for every file (and an optional `contribute_url` advertising the HTTPS base URL of the OpenWarnings contribution intake API when deployed):
+Every release publishes a `manifest.json` with SHA-256 checksums for every file (and an optional `contribute_url` advertising the HTTPS base URL of the OpenWarnings contribution intake API, [contribute.openwarnings.cc](https://contribute.openwarnings.cc), when deployed):
 
 - **`openwarnings.sqlite.gz`** — Pre-indexed read-only SQLite database for `<1 ms` local lookup in desktop, server, or mobile apps. Recommended for most integrations.
 - **`works.jsonl.gz`** — Canonical line-delimited JSON, sorted by work `id`, for streaming ingest into Postgres/custom stores or diffing across releases.
-- **`taxonomy.json`** — Compiled domains and canonical warnings (`id`, `domain`, `parent`, `label`, `description`, `media_types`, `aliases`, `deprecated`, `replaced_by`).
+- **`taxonomy.json`** — Compiled domains and canonical warnings (`id`, `domain`, `parent`, `label`, `description`, `media_types`, `aliases`, `deprecated`, `replaced_by`), also published at [`openwarnings.cc/data/taxonomy.json`](https://openwarnings.cc/data/taxonomy.json).
 - **`NOTICE.md`** — Attribution and license notices to display/ship with your integration.
 
 Verify downloaded artifacts against `manifest.json` before swapping them into place:
@@ -154,7 +154,7 @@ go run ./cmd/openwarnings distill --ol-cache .cache/openlibrary --out dist
 #    (if taxonomy.yaml changes, run `make test && go run ./cmd/openwarnings validate` and re-run step 3)
 
 # 5. Compile release artifacts + NOTICE.md + manifest.json
-#    (pass --contribute-url https://<domain> once the intake Worker is deployed)
+#    (pass --contribute-url https://contribute.openwarnings.cc once the intake Worker is deployed)
 go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist
 ```
 
