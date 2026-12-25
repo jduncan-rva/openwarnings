@@ -1,0 +1,3 @@
+Copyright (c) Example Font Authors
+Licensed under SIL OFL (http://scripts.sil.org/OFL)
+Contains words black, white, #000000, localhost for license-skip test.
