@@ -10,10 +10,11 @@ MAX_OPEN_PRS = "50"
 RATE_LIMIT_PER_HOUR = "5"
 RATE_LIMIT_PER_DAY = "15"
 
-# KV namespace for cross-isolate rate limiting.
-[[kv_namespaces]]
-binding = "RATE_LIMIT_KV"
-id = "325e6cff20434e05839bacc7622f4371"
+# Optional KV namespace for cross-isolate rate limiting.
+# Managed automatically by worker/deploy.sh in Wedgwood deployments.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<kv-namespace-id>"
 
 # Secrets (set with `npx wrangler secret put <NAME>`):
 # - Option A (recommended): GitHub App installation auth
