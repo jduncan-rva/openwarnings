@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -349,7 +349,10 @@ test("YAML serialization safely escapes metacharacters and passes openwarnings v
   assert.equal(parsed.warnings[0].spoiler, true);
   assert.equal(parsed.warnings[0].note, 'Quote: "watch out" — line 1\nline 2 # not a comment');
 
-  // Cross-validate against the real Go CLI validator.
+  // Cross-validate against the real Go CLI validator when go is available.
+  const goProbe = spawnSync("go", ["version"], { encoding: "utf8" });
+  if (goProbe.error || goProbe.status !== 0) return;
+
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ow-worker-yaml-"));
   try {
     const bookDir = path.join(tmpDir, "books");
