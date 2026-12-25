@@ -8,6 +8,14 @@ const MEDIA_TYPES = new Set([
   "podcast",
 ]);
 
+const MEDIA_DIR_NAMES = {
+  book: "books",
+  audiobook: "audiobooks",
+  movie: "movies",
+  game: "games",
+  podcast: "podcasts",
+};
+
 const SEVERITIES = new Set(["unknown", "minor", "moderate", "graphic"]);
 
 const IDENTIFIER_NAMESPACES = new Set([
@@ -466,7 +474,8 @@ export async function validateSubmission(payload, taxonomyData, now = new Date()
   const mk = matchKey(title, primaryCreator);
   const workID = await deriveWorkID(mediaType, identifiers, mk);
   const slug = await buildContributionSlug(title, primaryCreator, workID);
-  const filePath = `contributions/${mediaType}/${slug}.yaml`;
+  const mediaDir = MEDIA_DIR_NAMES[mediaType] ?? mediaType;
+  const filePath = `contributions/${mediaDir}/${slug}.yaml`;
 
   return {
     ok: true,

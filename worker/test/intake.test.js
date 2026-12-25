@@ -86,7 +86,7 @@ test("validateSubmission enforces CC0, original_observation, ISBNs, notes, and c
   assert.deepEqual(ok.value.identifiers.isbn13, ["9780547928227"]);
   assert.equal(ok.value.work_id, "ow:book:ol:OL262758W");
   assert.equal(ok.value.match_key, "hobbit::j r r tolkien");
-  assert.match(ok.value.file_path, /^contributions\/book\/hobbit-j-r-r-tolkien-[0-9a-f]{8}\.yaml$/);
+  assert.match(ok.value.file_path, /^contributions\/books\/hobbit-j-r-r-tolkien-[0-9a-f]{8}\.yaml$/);
 
   // Missing CC0 / original_observation.
   const noCC0 = await validateSubmission(validPayload({ cc0_confirmed: false }), taxonomyData, now);

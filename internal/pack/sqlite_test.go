@@ -15,6 +15,24 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+func stageExampleContribution(t *testing.T) string {
+	t.Helper()
+	src := filepath.Join("..", "..", "contributions", "books", "example.yaml")
+	data, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatalf("read example contribution: %v", err)
+	}
+	dir := t.TempDir()
+	bookDir := filepath.Join(dir, "books")
+	if err := os.MkdirAll(bookDir, 0o755); err != nil {
+		t.Fatalf("create temp books dir: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(bookDir, "example.yaml"), data, 0o644); err != nil {
+		t.Fatalf("write temp example contribution: %v", err)
+	}
+	return dir
+}
+
 func TestPackSQLiteAndManifest(t *testing.T) {
 	t.Parallel()
 	idx, err := taxonomy.Load(filepath.Join("..", "..", "taxonomy", "taxonomy.yaml"))
@@ -24,7 +42,7 @@ func TestPackSQLiteAndManifest(t *testing.T) {
 	outDir := t.TempDir()
 	_, err = distill.Run(distill.Options{
 		Taxonomy:         idx,
-		ContributionsDir: filepath.Join("..", "..", "contributions"),
+		ContributionsDir: stageExampleContribution(t),
 		OutDir:           outDir,
 		Now:              time.Date(2026, 12, 24, 21, 0, 0, 0, time.UTC),
 	})
@@ -118,7 +136,7 @@ func TestPackContributeURL(t *testing.T) {
 	outDir := t.TempDir()
 	_, err = distill.Run(distill.Options{
 		Taxonomy:         idx,
-		ContributionsDir: filepath.Join("..", "..", "contributions"),
+		ContributionsDir: stageExampleContribution(t),
 		OutDir:           outDir,
 		Now:              time.Date(2026, 12, 24, 21, 0, 0, 0, time.UTC),
 	})
