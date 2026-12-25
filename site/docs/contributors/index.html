@@ -121,7 +121,7 @@
           <h2 id="editorial-standards">Editorial standards</h2>
           <p>Every record in OpenWarnings prioritizes factual restraint, auditability, and usefulness without spoiling a work:</p>
           <ul>
-            <li><strong>Keep notes factual and spoiler-free:</strong> Optional <code>note</code> fields are capped at 240 bytes. Describe presence and scope concisely without revealing plot twists, character identities, or ending spoilers.</li>
+            <li><strong>Keep notes factual and spoiler-free:</strong> Optional <code>note</code> fields are capped at 240 UTF-8 bytes (enforced in Go and the Worker). Describe presence and scope concisely without revealing plot twists, character identities, or ending spoilers.</li>
             <li><strong>Use canonical warning IDs:</strong> Map observations to existing <code>&lt;domain&gt;.&lt;slug&gt;</code> IDs in <code>taxonomy/taxonomy.yaml</code> whenever one fits. If a topic is missing or needs an alias, propose a taxonomy change rather than inventing ad-hoc labels.</li>
             <li><strong>Include strong identifiers:</strong> For books, provide <code>openlibrary_work</code> (e.g. <code>OL85892W</code>), <code>isbn13</code>, and/or <code>wikidata</code> (e.g. <code>Q41542</code>) when known so downstream apps can match reliably across editions.</li>
           </ul>
@@ -243,7 +243,7 @@ warnings:
     severity: moderate   # minor | moderate | graphic | unknown
     spoiler: false
     updated_at: "2026-12-24T00:00:00Z"
-    note: ""             # optional brief, spoiler-free factual context (&lt;= 240 chars)</code></pre>
+    note: ""             # optional brief, spoiler-free factual context (&lt;= 240 UTF-8 bytes)</code></pre>
           <p>Run both checks before opening a pull request:</p>
           <pre><code>make test
 go run ./cmd/openwarnings validate</code></pre>
