@@ -1,0 +1,18 @@
+media_type: "book"
+title: "Frankenstein"
+creators:
+  - name: "Mary Shelley"
+    role: "author"
+release_year: 1818
+identifiers:
+  openlibrary_work:
+    - "OL450123W"
+  isbn13:
+    - "9780141439471"
+  isbn10:
+    - "0141439475"
+warnings:
+  - id: "violence.murder"
+    severity: "moderate"
+    updated_at: "2026-12-25T20:03:09Z"
+    note: "Multiple character deaths."
