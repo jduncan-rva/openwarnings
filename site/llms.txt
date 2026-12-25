@@ -14,7 +14,13 @@ Key principles:
 
 - [Home](https://openwarnings.cc/): Overview, interactive Warning Card states (*Dracula* from `contributions/books/example.yaml` plus illustrative samples), and Taxonomy Explorer
 - [Markdown mirror](https://openwarnings.cc/index.md): Plain-text summary of the landing page
-- [Documentation](https://openwarnings.cc/docs/): Docs hub linking to the v0.1 specification and integration guide
+- [Documentation — Overview & core concepts](https://openwarnings.cc/docs/): Core concepts, severity levels, review statuses, and provenance principles
+- [Documentation — Readers](https://openwarnings.cc/docs/readers/): Reading warning chips, severity cues, review statuses, and reporting missing warnings
+- [Documentation — Authors & publishers](https://openwarnings.cc/docs/authors/): Publishing canonical, spoiler-free warnings for your own books under CC0-1.0
+- [Documentation — Contributors & curators](https://openwarnings.cc/docs/contributors/): Editorial standards, `verified_none` criteria, taxonomy proposals, PR validation, and licensing hygiene
+- [Documentation — App builders & integrators](https://openwarnings.cc/docs/integrators/): Release artifacts, work matching, status rendering, and in-app submissions
+- [Documentation — Taxonomy, sources & licensing](https://openwarnings.cc/docs/taxonomy/): The 12 canonical domains, rollup rules, upstream sources, and licensing boundaries
+- [Documentation — Operating the pipeline](https://openwarnings.cc/docs/maintainers/): Maintainer runbook for validate, snapshot refresh, ID resolution, distill, and pack
 - [Canonical taxonomy JSON](https://openwarnings.cc/data/taxonomy.json): Machine-readable 12 domains and 193 warnings (v0.1.0)
 
 ## Repository & Contribution

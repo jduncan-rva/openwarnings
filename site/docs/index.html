@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Documentation — OpenWarnings</title>
-  <meta name="description" content="OpenWarnings documentation is coming soon. Read the v0.1 specification, integration guide, and README on GitHub.">
+  <title>Overview &amp; core concepts — OpenWarnings Docs</title>
+  <meta name="description" content="Core concepts behind OpenWarnings: shared taxonomy, severity levels, review statuses, and honest provenance.">
   <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/docs.css">
   <script src="/assets/js/theme.js" defer></script>
+  <script type="module" src="/assets/js/docs.js"></script>
 </head>
 <body>
   <a class="ow-skip-link" href="#main">Skip to main content</a>
@@ -36,7 +38,7 @@
           </svg>
           <svg class="ow-theme-icon ow-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/>
           </svg>
           <span data-theme-label>Dark</span>
         </button>
@@ -44,34 +46,85 @@
     </div>
   </header>
 
-  <main id="main" class="ow-container ow-page-section">
-    <div class="ow-prose">
-      <h1>Documentation</h1>
-      <p class="ow-lead">Hosted documentation is coming soon. In the meantime, the canonical v0.1 specification, integration guide, and repository overview live in GitHub.</p>
-
-      <section class="ow-panel" aria-labelledby="docs-links-heading">
-        <h2 id="docs-links-heading">Read on GitHub</h2>
-        <ul class="ow-link-list">
-          <li>
-            <a href="https://github.com/jduncan-rva/openwarnings/blob/main/README.md">README</a>
-            <span class="ow-link-desc">Project overview, open-licensed data sources, repository licensing, and quickstart commands.</span>
-          </li>
-          <li>
-            <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">Specification (<span class="ow-id">SPEC.md</span>)</a>
-            <span class="ow-link-desc">v0.1 data format, taxonomy rules, severity rollup, <span class="ow-id">warning_status</span> semantics, and match-key normalization.</span>
-          </li>
-          <li>
-            <a href="https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md">Usage guide (<span class="ow-id">USAGE.md</span>)</a>
-            <span class="ow-link-desc">Consumer integration patterns, fallback cascade, UI display rules, and maintainer refresh steps.</span>
-          </li>
-        </ul>
-      </section>
-
-      <div class="ow-actions">
-        <a class="ow-btn ow-btn-primary" href="/">Back to OpenWarnings</a>
-        <a class="ow-btn" href="https://github.com/jduncan-rva/openwarnings">Browse repository</a>
+  <main id="main" class="ow-container ow-docs-shell">
+    <aside class="ow-docs-sidebar" aria-label="Documentation navigation and search">
+      <div class="ow-docs-mobile-bar">
+        <button class="ow-btn ow-docs-nav-toggle" type="button" data-docs-nav-toggle aria-expanded="false" aria-controls="docs-sidebar-panel">
+          <span>Documentation menu</span>
+        </button>
       </div>
+
+      <div id="docs-sidebar-panel" class="ow-docs-sidebar-panel" data-docs-sidebar-panel>
+        <div class="ow-docs-search" data-docs-search>
+          <label class="ow-sr-only" for="ow-docs-search-input">Search documentation</label>
+          <div class="ow-docs-search-box">
+            <input
+              id="ow-docs-search-input"
+              class="ow-docs-search-input"
+              type="search"
+              placeholder="Search docs…"
+              autocomplete="off"
+              spellcheck="false"
+              data-docs-search-input
+              aria-autocomplete="list"
+              aria-controls="ow-docs-search-results"
+              aria-expanded="false"
+            >
+            <button
+              class="ow-docs-search-clear"
+              type="button"
+              data-docs-search-clear
+              aria-label="Clear search"
+              hidden
+            >×</button>
+          </div>
+          <p class="ow-sr-only" data-docs-search-status aria-live="polite" role="status"></p>
+          <div
+            id="ow-docs-search-results"
+            class="ow-docs-search-results"
+            data-docs-search-results
+            hidden
+          ></div>
+        </div>
+
+        <nav class="ow-docs-nav" data-docs-nav aria-label="Documentation">
+          <p class="ow-docs-nav-heading">Documentation</p>
+          <ul class="ow-docs-nav-list">
+            <li><a href="/docs/">Overview &amp; core concepts</a></li>
+            <li><a href="/docs/readers/">Readers</a></li>
+            <li><a href="/docs/authors/">Authors &amp; publishers</a></li>
+            <li><a href="/docs/contributors/">Contributors &amp; curators</a></li>
+            <li><a href="/docs/integrators/">App builders &amp; integrators</a></li>
+            <li><a href="/docs/taxonomy/">Taxonomy, sources &amp; licensing</a></li>
+            <li><a href="/docs/maintainers/">Operating the pipeline</a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="ow-docs-main">
+      <article class="ow-docs-article" data-docs-content>
+        <h1>Overview &amp; core concepts</h1>
+        <p class="ow-lead">An introduction to OpenWarnings’ shared taxonomy, severity model, review statuses, and provenance principles.</p>
+
+        <section aria-labelledby="coming-soon">
+          <h2 id="coming-soon">Content coming soon</h2>
+          <p>This guide is being published next. In the meantime, read the canonical <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">v0.1 specification</a> or <a href="https://github.com/jduncan-rva/openwarnings/blob/main/README.md">README on GitHub</a>.</p>
+        </section>
+      </article>
+
+      <nav class="ow-docs-pager" data-docs-pager aria-label="Page navigation">
+        <a class="ow-docs-pager-link ow-docs-pager-next" href="/docs/readers/" rel="next">
+          <span class="ow-docs-pager-label">Next</span>
+          <span class="ow-docs-pager-title">Readers</span>
+        </a>
+      </nav>
     </div>
+
+    <aside class="ow-docs-toc" data-docs-toc aria-label="On this page" hidden>
+      <p class="ow-docs-toc-heading">On this page</p>
+      <ul class="ow-docs-toc-list" data-docs-toc-list></ul>
+    </aside>
   </main>
 
   <footer class="ow-footer">

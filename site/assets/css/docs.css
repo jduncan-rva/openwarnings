@@ -1,0 +1,528 @@
+/* OpenWarnings Documentation Shell
+ * Uses only --ow-* custom properties from site.css (BRAND.md §3–§6).
+ * Surface hierarchy: canvas (Tier 0), quiet hairline-ruled panels/callouts (Tier 1),
+ * and elevated search results popover (Tier 2). No pure black/white, no nested Tier 1.
+ */
+
+.ow-docs-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "sidebar"
+    "toc"
+    "main";
+  gap: 1.5rem;
+  padding-block: 1.5rem 2.5rem;
+  align-items: start;
+}
+
+.ow-docs-sidebar {
+  grid-area: sidebar;
+  min-width: 0;
+}
+
+.ow-docs-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.ow-docs-toc {
+  grid-area: toc;
+  min-width: 0;
+}
+
+/* Mobile sidebar toggle (shown only when JS enhances the shell on narrow viewports) */
+.ow-docs-mobile-bar {
+  display: none;
+}
+
+.ow-docs-sidebar[data-docs-enhanced] .ow-docs-mobile-bar {
+  display: block;
+}
+
+.ow-docs-nav-toggle {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.ow-docs-nav-toggle::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--ow-transition);
+}
+
+.ow-docs-nav-toggle[aria-expanded="true"]::after {
+  transform: rotate(-135deg);
+}
+
+.ow-docs-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0;
+}
+
+.ow-docs-sidebar[data-docs-enhanced] .ow-docs-sidebar-panel {
+  display: none;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background-color: var(--ow-surface);
+  border: 1px solid var(--ow-border);
+  border-radius: var(--ow-radius-lg);
+}
+
+.ow-docs-sidebar[data-docs-enhanced] .ow-docs-sidebar-panel[data-open] {
+  display: flex;
+}
+
+/* Docs search */
+.ow-docs-search {
+  position: relative;
+}
+
+.ow-docs-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ow-docs-search-input {
+  width: 100%;
+  min-height: 2.375rem;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  font: 400 0.875rem/1.4 var(--ow-font-sans);
+  color: var(--ow-text);
+  background-color: var(--ow-canvas);
+  border: 1px solid var(--ow-border-strong);
+  border-radius: var(--ow-radius-md);
+  transition: border-color var(--ow-transition), background-color var(--ow-transition);
+}
+
+.ow-docs-search-input::placeholder {
+  color: var(--ow-text-muted);
+}
+
+.ow-docs-search-input:hover {
+  border-color: var(--ow-text-secondary);
+}
+
+.ow-docs-search-input:focus-visible {
+  outline: 2px solid var(--ow-focus);
+  outline-offset: 2px;
+  border-color: var(--ow-brand);
+}
+
+.ow-docs-search-clear {
+  position: absolute;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ow-radius-sm);
+  background-color: transparent;
+  color: var(--ow-text-muted);
+  font: 500 1.05rem/1 var(--ow-font-sans);
+  cursor: pointer;
+}
+
+.ow-docs-search-clear:hover {
+  color: var(--ow-text);
+  background-color: var(--ow-surface);
+}
+
+.ow-docs-search-clear:focus-visible {
+  outline: 2px solid var(--ow-focus);
+  outline-offset: 1px;
+}
+
+.ow-docs-search-results {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 24rem;
+  overflow-y: auto;
+  background-color: var(--ow-overlay);
+  border: 1px solid var(--ow-border-strong);
+  border-radius: var(--ow-radius-lg);
+  box-shadow: var(--ow-overlay-shadow);
+}
+
+.ow-docs-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+}
+
+.ow-docs-search-item + .ow-docs-search-item {
+  border-top: 1px solid var(--ow-border);
+}
+
+.ow-docs-search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--ow-radius-md);
+  color: var(--ow-text);
+  text-decoration: none;
+  transition: background-color var(--ow-transition), color var(--ow-transition);
+}
+
+.ow-docs-search-result:hover,
+.ow-docs-search-result[data-active] {
+  background-color: var(--ow-brand-soft);
+  color: var(--ow-text);
+}
+
+.ow-docs-search-result:focus-visible {
+  outline: 2px solid var(--ow-focus);
+  outline-offset: -2px;
+}
+
+.ow-docs-search-result-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ow-brand);
+  line-height: 1.3;
+}
+
+.ow-docs-search-result-page {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ow-text-muted);
+}
+
+.ow-docs-search-result-snippet {
+  font-size: 0.8125rem;
+  color: var(--ow-text-secondary);
+  line-height: 1.4;
+}
+
+.ow-docs-search-message,
+.ow-docs-search-note {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.8125rem;
+  color: var(--ow-text-muted);
+}
+
+.ow-docs-search-note {
+  border-top: 1px solid var(--ow-border);
+}
+
+/* Sidebar navigation */
+.ow-docs-nav-heading,
+.ow-docs-toc-heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ow-text-muted);
+}
+
+.ow-docs-nav-list,
+.ow-docs-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ow-docs-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.ow-docs-nav-list a {
+  display: block;
+  padding: 0.4rem 0.65rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--ow-radius-sm) var(--ow-radius-sm) 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ow-text-secondary);
+  text-decoration: none;
+  transition: color var(--ow-transition), background-color var(--ow-transition), border-color var(--ow-transition);
+}
+
+.ow-docs-nav-list a:hover {
+  color: var(--ow-brand);
+  background-color: var(--ow-brand-soft);
+}
+
+.ow-docs-nav-list a[aria-current="page"] {
+  color: var(--ow-brand);
+  background-color: var(--ow-brand-soft);
+  border-left-color: var(--ow-brand);
+  font-weight: 600;
+}
+
+/* On this page TOC */
+.ow-docs-toc {
+  padding: 0.875rem 1rem;
+  background-color: var(--ow-surface);
+  border: 1px solid var(--ow-border);
+  border-radius: var(--ow-radius-lg);
+}
+
+.ow-docs-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ow-docs-toc-item-h3 {
+  padding-left: 0.85rem;
+}
+
+.ow-docs-toc-link {
+  display: block;
+  padding: 0.25rem 0 0.25rem 0.65rem;
+  border-left: 2px solid var(--ow-border);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--ow-text-secondary);
+  text-decoration: none;
+  transition: color var(--ow-transition), border-color var(--ow-transition);
+}
+
+.ow-docs-toc-link:hover {
+  color: var(--ow-brand);
+  border-left-color: var(--ow-brand-border);
+}
+
+.ow-docs-toc-link[aria-current="location"] {
+  color: var(--ow-brand);
+  border-left-color: var(--ow-brand);
+  font-weight: 600;
+}
+
+/* Article prose */
+.ow-docs-article {
+  max-width: var(--ow-measure);
+}
+
+.ow-docs-article > h1 {
+  margin-bottom: 0.625rem;
+}
+
+.ow-docs-article > .ow-lead {
+  margin-bottom: 2rem;
+}
+
+.ow-docs-article h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  padding-top: 0.25rem;
+  scroll-margin-top: 1.25rem;
+}
+
+.ow-docs-article h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 1.25rem;
+}
+
+.ow-docs-article ul,
+.ow-docs-article ol {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+  color: var(--ow-text-secondary);
+}
+
+.ow-docs-article li + li {
+  margin-top: 0.35rem;
+}
+
+.ow-docs-article blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--ow-brand-border);
+  background-color: var(--ow-surface);
+  border-radius: 0 var(--ow-radius-md) var(--ow-radius-md) 0;
+  color: var(--ow-text-secondary);
+}
+
+.ow-docs-article hr {
+  border: 0;
+  border-top: 1px solid var(--ow-border);
+  margin: 2rem 0;
+}
+
+.ow-docs-article .ow-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+}
+
+.ow-docs-article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.ow-docs-article .ow-table-wrap table {
+  margin: 0;
+}
+
+.ow-docs-article th,
+.ow-docs-article td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--ow-border);
+}
+
+.ow-docs-article th {
+  font-weight: 600;
+  color: var(--ow-text);
+  border-bottom-color: var(--ow-border-strong);
+}
+
+.ow-docs-article td {
+  color: var(--ow-text-secondary);
+}
+
+.ow-docs-article .ow-panel {
+  margin-block: 1.25rem;
+}
+
+.ow-docs-article .ow-panel > h2:first-child,
+.ow-docs-article .ow-panel > h3:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Previous / Next pager */
+.ow-docs-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: var(--ow-measure);
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ow-border);
+}
+
+.ow-docs-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--ow-border);
+  border-radius: var(--ow-radius-lg);
+  background-color: var(--ow-surface);
+  color: var(--ow-text);
+  text-decoration: none;
+  transition: border-color var(--ow-transition), background-color var(--ow-transition);
+}
+
+.ow-docs-pager-link:hover {
+  border-color: var(--ow-brand);
+  background-color: var(--ow-brand-soft);
+  color: var(--ow-text);
+}
+
+.ow-docs-pager-next {
+  grid-column: 2;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.ow-docs-pager-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ow-text-muted);
+}
+
+.ow-docs-pager-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ow-brand);
+  line-height: 1.3;
+}
+
+@media (max-width: 520px) {
+  .ow-docs-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ow-docs-pager-next {
+    grid-column: 1;
+    text-align: left;
+    align-items: flex-start;
+  }
+}
+
+/* Tablet / Desktop: 2-column layout (sidebar | toc + article) */
+@media (min-width: 60rem) {
+  .ow-docs-shell {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar toc"
+      "sidebar main";
+    gap: 1.25rem 2.5rem;
+    padding-block: 2rem 3rem;
+  }
+
+  .ow-docs-sidebar[data-docs-enhanced] .ow-docs-mobile-bar {
+    display: none;
+  }
+
+  .ow-docs-sidebar[data-docs-enhanced] .ow-docs-sidebar-panel {
+    display: flex;
+    margin-top: 0;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .ow-docs-sidebar {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+/* Wide desktop: 3-column layout (sidebar | article | sticky TOC) */
+@media (min-width: 75rem) {
+  .ow-docs-shell {
+    grid-template-columns: 15.5rem minmax(0, 1fr) 13.5rem;
+    grid-template-areas: "sidebar main toc";
+    gap: 2.5rem;
+  }
+
+  .ow-docs-toc {
+    position: sticky;
+    top: 1.5rem;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-docs-nav-toggle::after,
+  .ow-docs-search-input,
+  .ow-docs-search-result,
+  .ow-docs-nav-list a,
+  .ow-docs-toc-link,
+  .ow-docs-pager-link {
+    transition: none;
+  }
+}

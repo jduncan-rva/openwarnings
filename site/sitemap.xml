@@ -6,4 +6,22 @@
   <url>
     <loc>https://openwarnings.cc/docs/</loc>
   </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/readers/</loc>
+  </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/authors/</loc>
+  </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/contributors/</loc>
+  </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/integrators/</loc>
+  </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/taxonomy/</loc>
+  </url>
+  <url>
+    <loc>https://openwarnings.cc/docs/maintainers/</loc>
+  </url>
 </urlset>
