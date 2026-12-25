@@ -387,6 +387,12 @@ func Run(opts Options) (Result, error) {
 	for _, b := range builders {
 		w := b.work
 		w.Identifiers = model.NormalizeIdentifiers(w.Identifiers)
+		if w.Assertions == nil {
+			w.Assertions = []model.Assertion{}
+		}
+		if w.Creators == nil {
+			w.Creators = []model.Creator{}
+		}
 		w.Warnings, w.UpdatedAt = rollupAssertions(w.Assertions, nowStr)
 		switch {
 		case len(w.Warnings) > 0:
