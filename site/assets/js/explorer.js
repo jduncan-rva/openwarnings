@@ -347,7 +347,7 @@ export async function mountExplorer(container, options = {}) {
   if (!container) return { status: 'skipped' };
 
   const rawSrc = options.src || container.getAttribute('data-src') || '/data/taxonomy.json';
-  const baseUrl = options.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'http://localhost/');
+  const baseUrl = options.baseUrl || (typeof window !== 'undefined' ? window.location.href : 'https://openwarnings.cc/');
   const fetchImpl = options.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
 
   const loading = el('div', 'ow-explorer');
