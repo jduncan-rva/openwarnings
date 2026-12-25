@@ -6,7 +6,7 @@ OpenWarnings is an independent, media-agnostic, books-first (`v0.1`) open conten
 
 - Canonical taxonomy: **12 domains**, **193 warnings** (`v0.1.0`, [`/data/taxonomy.json`](/data/taxonomy.json))
 - Source taxonomy: [`taxonomy/taxonomy.yaml`](https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml)
-- Reference consumer: [OnShelf](https://onshelf.cc) (independent consumer, not parent product)
+- Reference consumer: [OnShelf](https://onshelf.cc) ([source](https://github.com/jduncan-rva/onshelf), independent consumer, not parent product)
 
 ## Example Warning Card States
 
@@ -58,3 +58,4 @@ Fictional sample title, not a real book. No warnings are recorded for this work 
 - [Specification (`SPEC.md`)](https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md)
 - [Usage guide (`USAGE.md`)](https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md)
 - [Brand & editorial guidelines (`BRAND.md`)](https://github.com/jduncan-rva/openwarnings/blob/main/BRAND.md)
+- [`llms.txt`](/llms.txt)

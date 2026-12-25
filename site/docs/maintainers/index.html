@@ -146,7 +146,7 @@
           <h2 id="pack">5. Pack the release</h2>
           <p>Compile the release artifacts from the distilled works:</p>
           <pre><code>go run ./cmd/openwarnings pack --works dist/works.jsonl --out dist</code></pre>
-          <p>The optional <code>--version</code> flag overrides the taxonomy version. The optional <code>--contribute-url</code> flag takes the HTTPS base URL of the contribution intake API and should be passed only once that API is deployed.</p>
+          <p>The optional <code>--version</code> flag overrides the taxonomy version. The optional <code>--contribute-url</code> flag takes the HTTPS base URL of the contribution intake API (e.g., <a href="https://contribute.openwarnings.cc"><code>https://contribute.openwarnings.cc</code></a>) and should be passed only once that API is deployed.</p>
           <p>Expected output is one line beginning <code>pack complete:</code> with the <code>version</code>, <code>works</code>, <code>warnings</code>, <code>assertions</code>, and <code>artifacts</code> counts. The output directory then contains <code>taxonomy.json</code>, <code>works.jsonl.gz</code>, <code>openwarnings.sqlite.gz</code>, <code>NOTICE.md</code>, and <code>manifest.json</code>.</p>
         </section>
 

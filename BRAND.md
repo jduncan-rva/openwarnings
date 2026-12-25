@@ -2,7 +2,7 @@
 
 **OpenWarnings** is an independent, media-agnostic (books-first) open content-warning specification, canonical taxonomy, and reproducible dataset pipeline. [OnShelf](https://onshelf.cc) ([source](https://github.com/jduncan-rva/onshelf)) is its reference consumer, not its parent product.
 
-This document defines the mark, color system, surface hierarchy, typography, accessibility baseline, and editorial voice for `openwarnings.cc` and any OpenWarnings documentation or companion interface.
+This document defines the mark, color system, surface hierarchy, typography, accessibility baseline, and editorial voice for [openwarnings.cc](https://openwarnings.cc/) ([docs](https://openwarnings.cc/docs/)) and any OpenWarnings documentation or companion interface.
 
 > **Design thesis:** Quiet, archival, scholarly, and legible. OpenWarnings shares OnShelf's editorial discipline—restrained typography, hairline-ruled surfaces, and full light/dark parity—while using a distinct **Archival Cobalt** palette and geometric mark so it reads immediately as an independent open standard.
 

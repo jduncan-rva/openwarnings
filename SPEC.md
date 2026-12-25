@@ -3,7 +3,7 @@
 **Schema version:** `0.1.0`  
 **Taxonomy version:** `0.1.0`
 
-OpenWarnings defines an open, versioned format and canonical taxonomy for recording content warnings across creative works. It prioritizes provenance, factual restraint, clear licensing boundaries, and zero-dependency local ingestion.
+OpenWarnings defines an open, versioned format and canonical taxonomy for recording content warnings across creative works. It prioritizes provenance, factual restraint, clear licensing boundaries, and zero-dependency local ingestion. Published documentation and the interactive taxonomy explorer live at [openwarnings.cc](https://openwarnings.cc/) ([docs](https://openwarnings.cc/docs/)).
 
 ---
 
@@ -55,7 +55,7 @@ Each assertion carries an optional `scope` string (`omitempty`):
 
 ## 3. Canonical Taxonomy Rules
 
-The canonical taxonomy lives in [`taxonomy/taxonomy.yaml`](taxonomy/taxonomy.yaml) and is compiled to `taxonomy.json`.
+The canonical taxonomy lives in [`taxonomy/taxonomy.yaml`](taxonomy/taxonomy.yaml) and is compiled to `taxonomy.json` (published at [`openwarnings.cc/data/taxonomy.json`](https://openwarnings.cc/data/taxonomy.json); browseable at [openwarnings.cc/docs/taxonomy/](https://openwarnings.cc/docs/taxonomy/)).
 
 - **2-level hierarchy:** Every warning ID has the form `<domain>.<slug>` using lowercase ASCII letters, digits, and hyphens (e.g. `animals.death`, `animals.dog-death`, `mental-health.self-harm`).
 - **Immutability:** Once published, warning IDs are never renamed or reused. Retirements set `deprecated: true` and `replaced_by: "<new-id>"`.
@@ -126,7 +126,7 @@ Each release publishes:
 
 ### Contribution Intake API (`worker/`)
 
-When deployed, the optional Cloudflare Worker intake API exposes:
+When deployed (canonical intake endpoint: [contribute.openwarnings.cc](https://contribute.openwarnings.cc)), the optional Cloudflare Worker intake API exposes:
 
 - `GET /healthz` — `{status, taxonomy_version, accepting_submissions}`
 - `POST /v1/contributions` — Accepts a CC0-1.0 JSON submission (`media_type`, `title`, `creators`, optional `release_year`, `identifiers`, `verified_none`, `warnings`, optional `unmapped_labels`, optional `client`, `cc0_confirmed: true`, `original_observation: true`), validates against `taxonomy.json`, checks rate limits and open PR caps, and opens a GitHub pull request on `contributions/<media_type>/<slug>.yaml` (or a `taxonomy-proposal` issue when only `unmapped_labels` are provided).
@@ -157,4 +157,4 @@ Indexes:
 - **BookTriggerWarnings.com (`btw`):** Wiki content is licensed `GFDL-1.3-or-later`. Releases extract **only factual canonical warning IDs, optional severity/spoiler flags, title/creator/year metadata, revision IDs, timestamps, and page URLs**—never copied wiki prose or author quote blocks. Raw snapshots stay in local `.cache/` and are never published.
 
 ### Excluded from Published Releases (Client Runtime Adapters Only)
-- **The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, Common Sense Media:** Their terms restrict bulk redistribution or lack open data licenses. Applications such as OnShelf may implement optional local runtime adapters (or CSV importers) that map a user's own exports or API keys into the exact same OpenWarnings canonical taxonomy without redistributing closed data.
+- **The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, Common Sense Media:** Their terms restrict bulk redistribution or lack open data licenses. Applications such as [OnShelf](https://onshelf.cc) ([source](https://github.com/jduncan-rva/onshelf)) may implement optional local runtime adapters (or CSV importers) that map a user's own exports or API keys into the exact same OpenWarnings canonical taxonomy without redistributing closed data.
