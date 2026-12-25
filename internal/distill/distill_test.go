@@ -10,6 +10,7 @@ import (
 
 	"github.com/jduncan-rva/openwarnings/internal/btw"
 	"github.com/jduncan-rva/openwarnings/internal/model"
+	"github.com/jduncan-rva/openwarnings/internal/openlibrary"
 	"github.com/jduncan-rva/openwarnings/internal/taxonomy"
 )
 
@@ -150,5 +151,84 @@ func TestSlashComboFallback(t *testing.T) {
 
 	if got3 := resolveWarningWithSlashFallback(idx, "foo/bar"); len(got3) != 0 {
 		t.Fatalf("foo/bar = %+v, want empty", got3)
+	}
+}
+
+func TestDistillWithOpenLibraryMatches(t *testing.T) {
+	t.Parallel()
+	idx, err := taxonomy.Load(filepath.Join("..", "..", "taxonomy", "taxonomy.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	btwPages := filepath.Join(root, "btw", "pages")
+	olDir := filepath.Join(root, "ol")
+	outDir := filepath.Join(root, "dist")
+	if err := os.MkdirAll(btwPages, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(olDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	cp := btw.CachedPage{
+		PageID:          18122,
+		Title:           "'Salem's Lot by Stephen King",
+		SourceRev:       "501",
+		SourceUpdatedAt: "2026-01-01T00:00:00Z",
+		IngestedAt:      "2026-12-24T00:00:00Z",
+		Wikitext:        "{{InfoBox\n| title = 'Salem's Lot\n| author = Stephen King\n| published = 1975\n}}\n==Trigger Warnings==\n*Violence",
+	}
+	cb, _ := json.Marshal(cp)
+	if err := os.WriteFile(filepath.Join(btwPages, "18122.json"), cb, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	matches := map[string]openlibrary.MatchRecord{
+		"salem s lot::stephen king": {
+			OpenLibraryWork: "OL81629W",
+			ISBN13:          []string{"9780307743671"},
+			Wikidata:        []string{"Q470580"},
+			DumpDate:        "2026-11-30",
+			ResolvedAt:      "2026-12-24T22:00:00Z",
+		},
+	}
+	mb, _ := json.Marshal(matches)
+	if err := os.WriteFile(filepath.Join(olDir, "matches.json"), mb, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := Run(Options{
+		Taxonomy:    idx,
+		BTWCacheDir: filepath.Join(root, "btw"),
+		OLCacheDir:  olDir,
+		OutDir:      outDir,
+		Now:         time.Date(2026, 12, 24, 22, 0, 0, 0, time.UTC),
+	})
+	if err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+	if res.Works != 1 {
+		t.Fatalf("got %d works, want 1", res.Works)
+	}
+	data, err := os.ReadFile(filepath.Join(outDir, "works.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var w model.Work
+	if err := json.Unmarshal(data, &w); err != nil {
+		t.Fatal(err)
+	}
+	if w.ID != "ow:book:ol:OL81629W" {
+		t.Fatalf("got ID %q, want ow:book:ol:OL81629W", w.ID)
+	}
+	if _, ok := w.Sources[openlibrary.SourceID]; !ok {
+		t.Fatalf("missing openlibrary in sources: %+v", w.Sources)
+	}
+	if len(w.Identifiers["isbn13"]) != 1 || w.Identifiers["isbn13"][0] != "9780307743671" {
+		t.Fatalf("unexpected isbn13: %+v", w.Identifiers)
+	}
+	if len(w.Identifiers["wikidata"]) != 1 || w.Identifiers["wikidata"][0] != "Q470580" {
+		t.Fatalf("unexpected wikidata: %+v", w.Identifiers)
 	}
 }

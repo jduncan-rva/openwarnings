@@ -10,6 +10,7 @@ import (
 
 	"github.com/jduncan-rva/openwarnings/internal/btw"
 	"github.com/jduncan-rva/openwarnings/internal/distill"
+	"github.com/jduncan-rva/openwarnings/internal/openlibrary"
 	"github.com/jduncan-rva/openwarnings/internal/pack"
 	"github.com/jduncan-rva/openwarnings/internal/taxonomy"
 )
@@ -25,6 +26,8 @@ func main() {
 		err = runValidate(os.Args[2:])
 	case "fetch":
 		err = runFetch(os.Args[2:])
+	case "resolve":
+		err = runResolve(os.Args[2:])
 	case "distill":
 		err = runDistill(os.Args[2:])
 	case "pack":
@@ -45,6 +48,7 @@ func usage() {
 commands:
   validate    Validate canonical taxonomy and contributions
   fetch btw   Politely fetch BookTriggerWarnings Category:Books snapshot or incremental edits
+  resolve ol  Stream Open Library CC0 dumps to attach OL work IDs, ISBNs, and Wikidata IDs
   distill     Normalize cached open sources + contributions into works.jsonl(.gz)
   pack        Compile taxonomy.json, openwarnings.sqlite(.gz), NOTICE.md, and manifest.json`)
 }
@@ -97,10 +101,44 @@ func runFetch(args []string) error {
 	return nil
 }
 
+func runResolve(args []string) error {
+	if len(args) < 1 || args[0] != "ol" {
+		return fmt.Errorf("usage: openwarnings resolve ol [flags]")
+	}
+	fs := flag.NewFlagSet("resolve ol", flag.ContinueOnError)
+	btwCache := fs.String("btw-cache", filepath.Join(".cache", "btw"), "path to local BTW cache directory")
+	contribDir := fs.String("contributions", "contributions", "path to contributions directory")
+	outDir := fs.String("out", filepath.Join(".cache", "openlibrary"), "checkpoint and matches output directory")
+	authorsSrc := fs.String("authors", openlibrary.DefaultAuthorsURL, "Open Library authors dump URL or local .txt.gz path")
+	worksSrc := fs.String("works", openlibrary.DefaultWorksURL, "Open Library works dump URL or local .txt.gz path")
+	editionsSrc := fs.String("editions", openlibrary.DefaultEditionsURL, "Open Library editions dump URL or local .txt.gz path")
+	force := fs.Bool("force", false, "ignore existing author/work checkpoints")
+	if err := fs.Parse(args[1:]); err != nil {
+		return err
+	}
+	res, err := openlibrary.Resolve(context.Background(), openlibrary.ResolveOptions{
+		BTWCacheDir:      *btwCache,
+		ContributionsDir: *contribDir,
+		OutDir:           *outDir,
+		AuthorsSource:    *authorsSrc,
+		WorksSource:      *worksSrc,
+		EditionsSource:   *editionsSrc,
+		Force:            *force,
+		Now:              time.Now().UTC(),
+	})
+	if err != nil {
+		return err
+	}
+	fmt.Printf("ol resolve complete: target_books=%d matched_authors=%d matched_works=%d with_isbn=%d total_isbn13=%d dump_date=%s out=%s\n",
+		res.TargetBooks, res.MatchedAuthors, res.MatchedWorks, res.WorksWithISBN, res.TotalISBN13, res.DumpDate, *outDir)
+	return nil
+}
+
 func runDistill(args []string) error {
 	fs := flag.NewFlagSet("distill", flag.ContinueOnError)
 	taxPath := fs.String("taxonomy", filepath.Join("taxonomy", "taxonomy.yaml"), "path to canonical taxonomy YAML")
 	btwCache := fs.String("btw-cache", filepath.Join(".cache", "btw"), "path to local BTW cache directory")
+	olCache := fs.String("ol-cache", filepath.Join(".cache", "openlibrary"), "path to local Open Library cache directory")
 	contribDir := fs.String("contributions", "contributions", "path to contributions directory")
 	outDir := fs.String("out", "dist", "output directory")
 	if err := fs.Parse(args); err != nil {
@@ -113,6 +151,7 @@ func runDistill(args []string) error {
 	res, err := distill.Run(distill.Options{
 		Taxonomy:         idx,
 		BTWCacheDir:      *btwCache,
+		OLCacheDir:       *olCache,
 		ContributionsDir: *contribDir,
 		OutDir:           *outDir,
 		Now:              time.Now().UTC(),

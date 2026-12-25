@@ -87,44 +87,122 @@ func NewClient(opts FetchOptions) *Client {
 }
 
 func (c *Client) getJSON(ctx context.Context, params url.Values, out any) error {
-	if c.delay > 0 && !c.lastReq.IsZero() {
-		wait := time.Until(c.lastReq.Add(c.delay))
-		if wait > 0 {
-			timer := time.NewTimer(wait)
-			select {
-			case <-ctx.Done():
-				timer.Stop()
-				return ctx.Err()
-			case <-timer.C:
-			}
-		}
-	}
 	params.Set("format", "json")
 	u := c.apiURL + "?" + params.Encode()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("User-Agent", c.userAgent)
-	req.Header.Set("Accept", "application/json")
+	backoffs := []time.Duration{5 * time.Second, 15 * time.Second, 30 * time.Second}
+	var lastErr error
 
-	resp, err := c.httpClient.Do(req)
-	c.lastReq = time.Now()
-	if err != nil {
-		return fmt.Errorf("request %s: %w", u, err)
+	for attempt := 0; attempt <= len(backoffs); attempt++ {
+		if c.delay > 0 && !c.lastReq.IsZero() {
+			wait := time.Until(c.lastReq.Add(c.delay))
+			if wait > 0 {
+				timer := time.NewTimer(wait)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return ctx.Err()
+				case <-timer.C:
+				}
+			}
+		}
+
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+		if err != nil {
+			return err
+		}
+		req.Header.Set("User-Agent", c.userAgent)
+		req.Header.Set("Accept", "application/json")
+
+		resp, err := c.httpClient.Do(req)
+		c.lastReq = time.Now()
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			lastErr = fmt.Errorf("request %s: %w", u, err)
+			if attempt < len(backoffs) {
+				wait := backoffs[attempt]
+				fmt.Fprintf(os.Stderr, "[btw] transient error (attempt %d/%d), retrying in %s: %v\n", attempt+1, len(backoffs)+1, wait, err)
+				if err := sleepCtx(ctx, wait); err != nil {
+					return err
+				}
+				continue
+			}
+			return lastErr
+		}
+
+		if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
+			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+			resp.Body.Close()
+			lastErr = fmt.Errorf("request %s: HTTP %d", u, resp.StatusCode)
+			if attempt < len(backoffs) {
+				wait := backoffs[attempt]
+				if retryAfter > wait {
+					wait = retryAfter
+				}
+				fmt.Fprintf(os.Stderr, "[btw] HTTP %d (attempt %d/%d), retrying in %s\n", resp.StatusCode, attempt+1, len(backoffs)+1, wait)
+				if err := sleepCtx(ctx, wait); err != nil {
+					return err
+				}
+				continue
+			}
+			return lastErr
+		}
+
+		if resp.StatusCode != http.StatusOK {
+			resp.Body.Close()
+			return fmt.Errorf("request %s: HTTP %d", u, resp.StatusCode)
+		}
+
+		body, err := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
+		resp.Body.Close()
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			lastErr = fmt.Errorf("read response %s: %w", u, err)
+			if attempt < len(backoffs) {
+				wait := backoffs[attempt]
+				fmt.Fprintf(os.Stderr, "[btw] read error (attempt %d/%d), retrying in %s: %v\n", attempt+1, len(backoffs)+1, wait, err)
+				if err := sleepCtx(ctx, wait); err != nil {
+					return err
+				}
+				continue
+			}
+			return lastErr
+		}
+		if err := json.Unmarshal(body, out); err != nil {
+			return fmt.Errorf("decode response %s: %w", u, err)
+		}
+		return nil
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("request %s: HTTP %d", u, resp.StatusCode)
+	return lastErr
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
 	}
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 16<<20))
-	if err != nil {
-		return fmt.Errorf("read response %s: %w", u, err)
+}
+
+func parseRetryAfter(val string) time.Duration {
+	val = strings.TrimSpace(val)
+	if val == "" {
+		return 0
 	}
-	if err := json.Unmarshal(body, out); err != nil {
-		return fmt.Errorf("decode response %s: %w", u, err)
+	if secs, err := strconv.Atoi(val); err == nil && secs > 0 {
+		if secs > 300 {
+			secs = 300
+		}
+		return time.Duration(secs) * time.Second
 	}
-	return nil
+	return 0
 }
 
 // CachedPage stores the raw MediaWiki snapshot for a validated BookTriggerWarnings
@@ -186,8 +264,12 @@ func Fetch(ctx context.Context, opts FetchOptions) (FetchResult, error) {
 		}
 	}
 
+	fmt.Fprintf(os.Stderr, "[btw] listed %d pages (to_fetch=%d skipped=%d)\n", res.Listed, len(toFetch), res.Skipped)
+
+	totalBatches := (len(toFetch) + BatchSize - 1) / BatchSize
 	now := time.Now().UTC().Format(time.RFC3339)
 	for i := 0; i < len(toFetch); i += BatchSize {
+		batchNum := i/BatchSize + 1
 		end := min(i+BatchSize, len(toFetch))
 		batch := toFetch[i:end]
 		pages, err := client.fetchPages(ctx, batch, opts.Incremental)
@@ -221,6 +303,9 @@ func Fetch(ctx context.Context, opts FetchOptions) (FetchResult, error) {
 			if err := os.WriteFile(target, append(data, '\n'), 0o644); err != nil {
 				return res, fmt.Errorf("write page %s: %w", target, err)
 			}
+		}
+		if batchNum%10 == 0 || batchNum == totalBatches {
+			fmt.Fprintf(os.Stderr, "[btw] batch %d/%d: fetched=%d parsed=%d rejected=%d\n", batchNum, totalBatches, res.Fetched, res.ParsedOK, res.Rejected)
 		}
 	}
 

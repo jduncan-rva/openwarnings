@@ -13,6 +13,7 @@ import (
 
 	"github.com/jduncan-rva/openwarnings/internal/btw"
 	"github.com/jduncan-rva/openwarnings/internal/model"
+	"github.com/jduncan-rva/openwarnings/internal/openlibrary"
 	"github.com/jduncan-rva/openwarnings/internal/taxonomy"
 	"gopkg.in/yaml.v3"
 )
@@ -27,6 +28,7 @@ const (
 type Options struct {
 	Taxonomy         *taxonomy.Index
 	BTWCacheDir      string
+	OLCacheDir       string
 	ContributionsDir string
 	OutDir           string
 	Now              time.Time
@@ -177,6 +179,11 @@ func Run(opts Options) (Result, error) {
 	}
 	nowStr := now.UTC().Format(time.RFC3339)
 
+	olMatches, err := openlibrary.LoadMatches(opts.OLCacheDir)
+	if err != nil {
+		return Result{}, err
+	}
+
 	builders := make(map[string]*workBuilder)
 	byMatch := make(map[string]string) // "<media_type>\x00<match_key>" -> builder key
 	unmapped := make(map[string]*UnmappedEntry)
@@ -188,6 +195,30 @@ func Run(opts Options) (Result, error) {
 			primary = creators[0].Name
 		}
 		mk := model.MatchKey(title, primary)
+		var olMatch openlibrary.MatchRecord
+		hasOL := false
+		if mediaType == model.MediaBook {
+			if m, ok := olMatches[mk]; ok {
+				hasOL = true
+				olMatch = m
+				if normIdents == nil {
+					normIdents = make(map[string][]string)
+				}
+				if m.OpenLibraryWork != "" {
+					normIdents["openlibrary_work"] = append(normIdents["openlibrary_work"], m.OpenLibraryWork)
+				}
+				if len(m.ISBN13) > 0 {
+					normIdents["isbn13"] = append(normIdents["isbn13"], m.ISBN13...)
+				}
+				if len(m.ISBN10) > 0 {
+					normIdents["isbn10"] = append(normIdents["isbn10"], m.ISBN10...)
+				}
+				if len(m.Wikidata) > 0 {
+					normIdents["wikidata"] = append(normIdents["wikidata"], m.Wikidata...)
+				}
+				normIdents = model.NormalizeIdentifiers(normIdents)
+			}
+		}
 		matchKeyFull := mediaType + "\x00" + mk
 		id := model.WorkID(mediaType, normIdents, mk)
 
@@ -230,6 +261,18 @@ func Run(opts Options) (Result, error) {
 		}
 		for ns, vals := range normIdents {
 			b.work.Identifiers[ns] = append(b.work.Identifiers[ns], vals...)
+		}
+		if hasOL {
+			fetchedAt := olMatch.ResolvedAt
+			if fetchedAt == "" {
+				fetchedAt = nowStr
+			}
+			b.work.Sources[openlibrary.SourceID] = model.SourceMeta{
+				Name:      openlibrary.SourceName,
+				URL:       openlibrary.SourceBaseURL,
+				License:   openlibrary.SourceLicense,
+				FetchedAt: fetchedAt,
+			}
 		}
 		return b
 	}
