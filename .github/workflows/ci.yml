@@ -24,3 +24,5 @@ jobs:
         run: make worker-check-taxonomy
       - name: Run Cloudflare Worker unit tests
         run: make worker-test
+      - name: Run site tests and validate static site
+        run: node --test site/test/*.test.mjs && node site/scripts/validate.mjs

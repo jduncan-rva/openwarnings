@@ -1,0 +1,5 @@
+@import url("https://cdn.jsdelivr.net/npm/foo/bar.css");
+@font-face {
+  font-family: "Remote";
+  src: url("https://fonts.gstatic.com/s/figtree.woff2") format("woff2");
+}

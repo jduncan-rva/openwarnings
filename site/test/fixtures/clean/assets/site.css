@@ -1,0 +1,26 @@
+/* Never use #000 or #FFFFFF */
+@font-face {
+  font-family: "Mock";
+  src: url("/assets/fonts/mock.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ow-canvas: #F8F6F2;
+  --ow-text: #1C1B19;
+  --ow-shadow: 0 4px 12px rgba(28, 27, 25, 0.12);
+}
+
+body {
+  background: var(--ow-canvas);
+  color: var(--ow-text);
+  white-space: normal;
+}
+
+.transparent-bg {
+  background: rgba(0, 0, 0, 0);
+}
+
+.note::before {
+  content: "black and white";
+}

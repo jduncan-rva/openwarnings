@@ -27,6 +27,13 @@
         "image": "@default/wedgwood/stack-node:latest",
         "resources": { "cpu": 2, "memory_mb": 1024 },
         "command": "node --test worker/test/*.test.js"
+      },
+      {
+        "name": "site",
+        "paths": ["site/**", "taxonomy/**", ".wedgwood"],
+        "image": "@default/wedgwood/stack-node:latest",
+        "resources": { "cpu": 2, "memory_mb": 1024 },
+        "command": "node --test site/test/*.test.mjs && node site/scripts/validate.mjs"
       }
     ]
   },
