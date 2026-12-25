@@ -1,0 +1,39 @@
+media_type: book
+title: Dracula
+creators:
+  - name: Bram Stoker
+    role: author
+release_year: 1897
+identifiers:
+  openlibrary_work:
+    - OL85892W
+  isbn13:
+    - "9780141439846"
+  wikidata:
+    - Q41542
+verified_none: false
+warnings:
+  - id: violence.blood-gore
+    severity: moderate
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+  - id: animals.death
+    severity: minor
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+  - id: violence.murder
+    severity: moderate
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+  - id: mental-health.psychiatric-hospitalization
+    severity: moderate
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+  - id: violence.stalking
+    severity: moderate
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+  - id: death-grief.death
+    severity: moderate
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
