@@ -105,11 +105,567 @@
     <div class="ow-docs-main">
       <article class="ow-docs-article" data-docs-content>
         <h1>App builders &amp; integrators</h1>
-        <p class="ow-lead">Practical guide to release artifacts, work matching, honest status display, and optional in-app submissions.</p>
+        <p class="ow-lead">Practical guide to verifying OpenWarnings release artifacts, matching works deterministically, displaying honest review statuses, enabling in-app submissions, and writing local adapters for closed-ToS exports.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read <a href="https://github.com/jduncan-rva/openwarnings/blob/main/USAGE.md">USAGE.md</a> on GitHub.</p>
+        <section aria-labelledby="release-artifacts">
+          <h2 id="release-artifacts">Release artifacts &amp; verification</h2>
+          <p>Every OpenWarnings release publishes static, checksummed files described by <code>manifest.json</code>. Most apps should bundle or fetch <code>openwarnings.sqlite.gz</code> for sub-millisecond offline lookups; streaming pipelines and custom stores can ingest <code>works.jsonl.gz</code> instead.</p>
+
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Artifact</th>
+                  <th scope="col">Format</th>
+                  <th scope="col">When to use it</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>manifest.json</code></td>
+                  <td>JSON</td>
+                  <td>Release metadata (<code>version</code>, <code>schema_version</code>, <code>taxonomy_version</code>, <code>generated_at</code>), optional <code>contribute_url</code>, record <code>counts</code>, and SHA-256 checksums for every file.</td>
+                </tr>
+                <tr>
+                  <td><code>openwarnings.sqlite.gz</code></td>
+                  <td>Gzipped SQLite</td>
+                  <td>Recommended for desktop, mobile, and server apps. Pre-indexed read-only database for <code>&lt;1 ms</code> local lookups with zero runtime dependencies.</td>
+                </tr>
+                <tr>
+                  <td><code>works.jsonl.gz</code></td>
+                  <td>Gzipped JSONL</td>
+                  <td>One canonical work record per line, sorted by work <code>id</code>. Best for loading into Postgres/custom stores or diffing releases.</td>
+                </tr>
+                <tr>
+                  <td><code>taxonomy.json</code></td>
+                  <td>JSON</td>
+                  <td>Compiled domains and canonical warnings (<code>id</code>, <code>domain</code>, <code>parent</code>, <code>label</code>, <code>description</code>, <code>media_types</code>, <code>aliases</code>, <code>deprecated</code>, <code>replaced_by</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>NOTICE.md</code></td>
+                  <td>Markdown</td>
+                  <td>Source attributions and license notices to ship and display alongside your integration.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ow-muted">Uncompressed <code>openwarnings.sqlite</code> and <code>works.jsonl</code> may also be listed in <code>manifest.json</code>. Never expect or ship pipeline internals such as <code>.cache/</code> or <code>unmapped_report.json</code>.</p>
+
+          <h3 id="verify-sha256">Verify SHA-256 checksums before use</h3>
+          <p>Always download <code>manifest.json</code> first, verify every artifact's SHA-256 digest and byte size against <code>manifest.artifacts[]</code>, and swap verified files into place atomically. Here is an example <code>manifest.json</code> matching <code>schema/manifest.schema.json</code>:</p>
+
+          <pre><code>{
+  "version": "0.1.0",
+  "schema_version": "0.1.0",
+  "taxonomy_version": "0.1.0",
+  "generated_at": "2026-12-25T12:00:00Z",
+  "contribute_url": "https://contribute.openwarnings.cc",
+  "counts": {
+    "domains": 12,
+    "taxonomy_warnings": 193,
+    "works": 10500,
+    "warnings": 42000,
+    "assertions": 48000,
+    "verified_none": 120
+  },
+  "artifacts": [
+    { "name": "taxonomy.json", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": 66877 },
+    { "name": "openwarnings.sqlite.gz", "sha256": "&lt;64-hex-chars&gt;", "size_bytes": 4194304 }
+  ]
+}</code></pre>
+
+          <p>Quick command-line verification (use <code>shasum -a 256</code> on macOS):</p>
+
+          <pre><code>sha256sum openwarnings.sqlite.gz works.jsonl.gz taxonomy.json NOTICE.md</code></pre>
+
+          <p>Or verify programmatically before decompressing and replacing your live database:</p>
+
+          <pre><code>import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+
+async function verifyArtifact(manifest, name, dir = ".") {
+  const entry = manifest.artifacts.find((a) =&gt; a.name === name);
+  if (!entry) throw new Error(`Artifact not listed in manifest: ${name}`);
+
+  const bytes = await readFile(`${dir}/${name}`);
+  if (bytes.byteLength !== entry.size_bytes) {
+    throw new Error(`Size mismatch for ${name}: got ${bytes.byteLength}, expected ${entry.size_bytes}`);
+  }
+  const actual = createHash("sha256").update(bytes).digest("hex");
+  if (actual !== entry.sha256) {
+    throw new Error(`SHA-256 mismatch for ${name}: got ${actual}, expected ${entry.sha256}`);
+  }
+}</code></pre>
+
+          <p>Open the extracted SQLite file strictly read-only (for example, <code>file:openwarnings.sqlite?mode=ro</code>) so readers' local notes and library updates stay separate and database refreshes remain a clean atomic file swap. Display or bundle the contents of <code>NOTICE.md</code> to satisfy upstream attribution requirements.</p>
+
+          <h3 id="artifact-schemas">SQLite &amp; JSONL schema overview</h3>
+          <p>The SQLite artifact mirrors the canonical schemas in <code>schema/work.schema.json</code> and <code>schema/taxonomy.schema.json</code>:</p>
+
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Table</th>
+                  <th scope="col">Columns</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>meta</code></td>
+                  <td><code>key</code> (PK), <code>value</code> — stores <code>version</code>, <code>schema_version</code>, <code>taxonomy_version</code>, <code>generated_at</code>, and optional <code>contribute_url</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>domains</code></td>
+                  <td><code>id</code> (PK), <code>label</code>, <code>description</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>taxonomy</code></td>
+                  <td><code>id</code> (PK), <code>domain</code>, <code>parent</code>, <code>label</code>, <code>description</code>, <code>media_types_json</code>, <code>aliases_json</code>, <code>deprecated</code> (0/1), <code>replaced_by</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>works</code></td>
+                  <td><code>id</code> (PK), <code>media_type</code>, <code>title</code>, <code>creators_json</code>, <code>release_year</code> (nullable), <code>match_key</code>, <code>warning_status</code>, <code>updated_at</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>work_identifiers</code></td>
+                  <td><code>work_id</code>, <code>namespace</code>, <code>value</code> — PK <code>(work_id, namespace, value)</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>work_warnings</code></td>
+                  <td><code>work_id</code>, <code>warning_id</code>, <code>severity</code>, <code>spoiler</code> (0/1), <code>sources_json</code>, <code>last_updated_at</code> — PK <code>(work_id, warning_id)</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>work_assertions</code></td>
+                  <td><code>work_id</code>, <code>warning_id</code>, <code>source_id</code>, <code>severity</code>, <code>spoiler</code> (0/1), <code>scope</code>, <code>source_url</code>, <code>source_rev</code>, <code>source_updated_at</code>, <code>ingested_at</code>, <code>note</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Shipped indexes: <code>idx_work_identifiers_lookup (namespace, value)</code>, <code>idx_works_media_match (media_type, match_key)</code>, <code>idx_work_warnings_warning (warning_id)</code>, and <code>idx_work_assertions_work (work_id)</code>.</p>
+          <p>In <code>works.jsonl.gz</code>, each line is a self-contained JSON object with <code>id</code>, <code>media_type</code>, <code>title</code>, <code>creators</code> (<code>[{ name, role }]</code>), optional <code>release_year</code>, <code>match_key</code>, <code>identifiers</code>, <code>warning_status</code>, <code>warnings</code> (rolled-up entries), <code>assertions</code> (source-attributed claims), <code>sources</code> (map of <code>source_id</code> to <code>{ name, url?, license, fetched_at }</code>), and <code>updated_at</code>.</p>
+        </section>
+
+        <section aria-labelledby="matching-works">
+          <h2 id="matching-works">Matching works (lookup cascade)</h2>
+          <p>Match a local book record against OpenWarnings in order of identifier strength, stopping at the first hit:</p>
+          <ol>
+            <li><strong><code>isbn13</code></strong> — Unhyphenated, digits only (13 chars, valid EAN-13 check digit). Convert valid ISBN-10s to <code>978</code>-prefixed ISBN-13s first.</li>
+            <li><strong><code>isbn10</code></strong> — Unhyphenated, uppercase <code>X</code> if the check digit is 10.</li>
+            <li><strong><code>openlibrary_work</code></strong> — Work key only, without the <code>/works/</code> prefix (for example, <code>OL85892W</code>).</li>
+            <li><strong><code>(media_type, match_key)</code></strong> — Normalized <code>&lt;title&gt;::&lt;primary_creator&gt;</code> fallback when no shared identifier matches.</li>
+          </ol>
+
+          <p>Other v0.1 identifier namespaces stored in <code>work_identifiers</code> include <code>wikidata</code> (e.g. <code>Q41542</code>) and <code>asin</code>. For books, OpenWarnings derives canonical work IDs in fixed precedence order: <code>openlibrary_work</code> (<code>ow:book:ol:&lt;id&gt;</code>), then <code>wikidata</code> (<code>ow:book:wd:&lt;qid&gt;</code>), then <code>isbn13</code> (<code>ow:book:isbn13:&lt;isbn13&gt;</code>), and finally <code>ow:book:mk:&lt;first-16-hex-of-sha256(media_type + "\x00" + match_key)&gt;</code>.</p>
+
+          <h3 id="match-key-normalization">Match-key normalization</h3>
+          <p>Both the Go pipeline (<code>internal/model</code>) and the intake Worker (<code>worker/src/validate.js</code>) normalize match keys identically:</p>
+          <ol>
+            <li>Convert text to lowercase Unicode.</li>
+            <li>Replace punctuation and separators (<code>'</code>, <code>’</code>, <code>"</code>, <code>:</code>, <code>;</code>, <code>,</code>, <code>.</code>, <code>!</code>, <code>?</code>, <code>(</code>, <code>)</code>, <code>[</code>, <code>]</code>, <code>-</code>, <code>–</code>, <code>—</code>, <code>/</code>, <code>&amp;</code>, <code>_</code>, <code>{</code>, <code>}</code>) and any other non-letter, non-digit, non-space character with spaces.</li>
+            <li>Collapse consecutive whitespace to single spaces and trim both ends.</li>
+            <li>For titles only, strip a single leading English article (<code>"the "</code>, <code>"an "</code>, or <code>"a "</code>) when non-empty text remains.</li>
+          </ol>
+
+          <pre><code>export function normalizeText(value) {
+  const lowered = String(value ?? "").toLowerCase();
+  let out = "";
+  for (const ch of lowered) {
+    if ("'’\":;,.!?()[]-–—/&amp;_ {}".includes(ch)) {
+      out += " ";
+    } else if (/[\p{L}\p{N}\s]/u.test(ch)) {
+      out += ch;
+    } else {
+      out += " ";
+    }
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+export function normalizeTitle(title) {
+  const t = normalizeText(title);
+  for (const prefix of ["the ", "an ", "a "]) {
+    if (t.startsWith(prefix) &amp;&amp; t.length &gt; prefix.length) {
+      return t.slice(prefix.length).trim();
+    }
+  }
+  return t;
+}
+
+export function matchKey(title, primaryCreator) {
+  return `${normalizeTitle(title)}::${normalizeText(primaryCreator ?? "")}`;
+}
+
+// Examples:
+// matchKey("Dracula", "Bram Stoker")             =&gt; "dracula::bram stoker"
+// matchKey("A Wizard of Earthsea", "Ursula K. Le Guin") =&gt; "wizard of earthsea::ursula k le guin"
+// matchKey("'Salem's Lot", "Stephen King")       =&gt; "salem s lot::stephen king"</code></pre>
+        </section>
+
+        <section aria-labelledby="sqlite-queries">
+          <h2 id="sqlite-queries">SQLite query recipes</h2>
+          <p>Use parameterized queries against your read-only <code>openwarnings.sqlite</code> connection. Every query below hits one of the shipped indexes.</p>
+
+          <h3 id="query-find-work">Find a work by identifier or match key</h3>
+          <pre><code>-- Primary lookup by identifier ('isbn13', 'isbn10', or 'openlibrary_work')
+SELECT w.id, w.media_type, w.title, w.creators_json, w.release_year,
+       w.warning_status, w.updated_at
+FROM works w
+JOIN work_identifiers i ON i.work_id = w.id
+WHERE i.namespace = ?1 AND i.value = ?2
+LIMIT 1;
+-- e.g. ?1 = 'isbn13', ?2 = '9780141439846' (Dracula)
+
+-- Fallback lookup by normalized (media_type, match_key)
+SELECT id, media_type, title, creators_json, release_year,
+       warning_status, updated_at
+FROM works
+WHERE media_type = ?1 AND match_key = ?2
+LIMIT 1;
+-- e.g. ?1 = 'book', ?2 = 'dracula::bram stoker'</code></pre>
+
+          <h3 id="query-load-warnings">Load rolled-up warnings for display</h3>
+          <pre><code>SELECT ww.warning_id, t.domain, d.label AS domain_label, t.parent,
+       t.label, ww.severity, ww.spoiler, ww.sources_json, ww.last_updated_at
+FROM work_warnings ww
+JOIN taxonomy t ON t.id = ww.warning_id
+JOIN domains d ON d.id = t.domain
+WHERE ww.work_id = ?1
+ORDER BY
+  CASE ww.severity
+    WHEN 'graphic' THEN 3
+    WHEN 'moderate' THEN 2
+    WHEN 'minor' THEN 1
+    ELSE 0
+  END DESC,
+  t.label ASC;
+-- e.g. ?1 = 'ow:book:ol:OL85892W'</code></pre>
+
+          <h3 id="query-load-assertions">Load assertion provenance for detail views</h3>
+          <pre><code>SELECT source_id, severity, spoiler, scope, source_url, source_rev,
+       source_updated_at, ingested_at, note
+FROM work_assertions
+WHERE work_id = ?1 AND warning_id = ?2
+ORDER BY source_updated_at DESC, source_id ASC;
+-- e.g. ?1 = 'ow:book:ol:OL85892W', ?2 = 'animals.death'</code></pre>
+
+          <h3 id="query-filter-hierarchy">Filter by domain or parent warning rollup</h3>
+          <pre><code>-- All books with any warning in the 'animals' domain
+SELECT DISTINCT w.id, w.title
+FROM works w
+JOIN work_warnings ww ON ww.work_id = w.id
+JOIN taxonomy t ON t.id = ww.warning_id
+WHERE t.domain = 'animals'
+ORDER BY w.title ASC
+LIMIT 20;
+
+-- All books matching a parent warning or any child slug (e.g., dog, cat, horse death)
+SELECT DISTINCT w.id, w.title, ww.warning_id
+FROM works w
+JOIN work_warnings ww ON ww.work_id = w.id
+JOIN taxonomy t ON t.id = ww.warning_id
+WHERE ww.warning_id = 'animals.death' OR t.parent = 'animals.death'
+ORDER BY w.title ASC
+LIMIT 20;</code></pre>
+
+          <p>Check the <code>meta</code> table on startup to log or expose the bundled <code>taxonomy_version</code> and read <code>contribute_url</code> when present:</p>
+
+          <pre><code>SELECT key, value FROM meta WHERE key IN ('version', 'schema_version', 'taxonomy_version', 'contribute_url');</code></pre>
+        </section>
+
+        <section aria-labelledby="status-display">
+          <h2 id="status-display">Displaying warning_status honestly</h2>
+          <p>OpenWarnings enforces a strict <strong>absence ≠ safe</strong> contract. A missing row or an <code>unreviewed</code> status means nobody has checked the work yet — never tell readers it is safe, clean, or trigger-free.</p>
+
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col"><code>warning_status</code></th>
+                  <th scope="col">Meaning</th>
+                  <th scope="col">Recommended UI copy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ow-chip ow-chip-has-warnings">has_warnings</span></td>
+                  <td>At least one canonical warning assertion is recorded on the work.</td>
+                  <td>Display warning chips with optional severity cues and click-for-detail provenance from <code>work_assertions</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="ow-chip ow-chip-verified-none">verified_none</span></td>
+                  <td>A source explicitly reviewed the full work and confirmed no canonical warnings apply.</td>
+                  <td><em>"No content warnings reported (reviewed)."</em></td>
+                </tr>
+                <tr>
+                  <td><span class="ow-chip ow-chip-unreviewed">unreviewed</span><br><span class="ow-muted">(or no row found)</span></td>
+                  <td>No warnings are recorded and nobody has verified the work as warning-free.</td>
+                  <td><em>"Not yet reviewed"</em> or <em>"No warnings recorded"</em> — <strong>never</strong> <em>"Safe"</em> or <em>"Trigger-free."</em></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 id="severity-scale">Severity precedence &amp; rollups</h3>
+          <p>When multiple assertions share the same <code>warning_id</code> on a work, OpenWarnings rolls them up deterministically in <code>work_warnings</code>:</p>
+          <ul>
+            <li><strong><code>severity</code></strong> — Highest precedence observed: <code>graphic</code> (3) &gt; <code>moderate</code> (2) &gt; <code>minor</code> (1) &gt; <code>unknown</code> (0).</li>
+            <li><strong><code>spoiler</code></strong> — <code>true</code> (<code>1</code> in SQLite) if <em>any</em> assertion marks <code>spoiler: true</code>. Hide spoiler-flagged chips behind an explicit reveal control when a reader enables spoiler protection.</li>
+            <li><strong><code>sources</code></strong> (<code>sources_json</code> in SQLite) — Sorted unique list of contributing <code>source_id</code> values.</li>
+            <li><strong><code>last_updated_at</code></strong> — Newest non-empty <code>source_updated_at</code> across assertions, falling back to <code>ingested_at</code>.</li>
+          </ul>
+          <p>Pair color with text labels and structural cues (for example, solid vs. dashed borders or stepped bars) so statuses and severities stay legible without relying on hue alone. Treat <code>has_warnings</code> neutrally rather than alarmingly — a work with that status may contain only a single <code>minor</code> or <code>unknown</code> entry.</p>
+        </section>
+
+        <section aria-labelledby="in-app-submissions">
+          <h2 id="in-app-submissions">Enabling in-app submissions</h2>
+          <p>Apps can let readers submit new observations or propose taxonomy terms without a GitHub account by talking to the optional Cloudflare Worker intake API (<code>worker/</code>). Discover the base URL dynamically from <code>manifest.json</code> (<code>contribute_url</code>) or the SQLite <code>meta</code> table (<code>key = 'contribute_url'</code>) so your app works cleanly whether or not a deployment hosts an intake endpoint.</p>
+
+          <h3 id="health-check">Check endpoint availability (<code>GET /healthz</code>)</h3>
+          <p>Before showing a submit button, query <code>GET /healthz</code> (also supports <code>HEAD</code>). Hide or disable the submission form if <code>contribute_url</code> is absent or <code>accepting_submissions</code> is <code>false</code>:</p>
+
+          <pre><code>GET https://contribute.openwarnings.cc/healthz
+
+200 OK
+{
+  "status": "ok",
+  "taxonomy_version": "0.1.0",
+  "accepting_submissions": true
+}</code></pre>
+
+          <h3 id="submit-endpoint">Submit a contribution (<code>POST /v1/contributions</code>)</h3>
+          <p>Send a JSON body with <code>Content-Type: application/json</code> (requests without it return <code>415</code>) and keep payloads within <strong>32,768 bytes</strong> (32 KiB; larger bodies return <code>413</code>). If the operator configures <code>INTAKE_AUTH_TOKEN</code>, include <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">Required</th>
+                  <th scope="col">Constraints</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>media_type</code></td>
+                  <td>Yes</td>
+                  <td>One of <code>book</code>, <code>audiobook</code>, <code>movie</code>, <code>tv_series</code>, <code>tv_episode</code>, <code>game</code>, <code>podcast</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>title</code></td>
+                  <td>Yes</td>
+                  <td>Non-empty string, max 300 characters.</td>
+                </tr>
+                <tr>
+                  <td><code>creators</code></td>
+                  <td>No</td>
+                  <td>Array (max 20) of <code>{ name, role }</code>; <code>name</code> 1–200 chars, <code>role</code> 1–50 chars.</td>
+                </tr>
+                <tr>
+                  <td><code>release_year</code></td>
+                  <td>No</td>
+                  <td>Integer between 1000 and 2100 (<code>0</code> or <code>null</code> treated as omitted).</td>
+                </tr>
+                <tr>
+                  <td><code>identifiers</code></td>
+                  <td>No</td>
+                  <td>Object keyed by <code>openlibrary_work</code> (<code>OL&lt;digits&gt;W</code>), <code>isbn13</code>, <code>isbn10</code>, <code>wikidata</code> (<code>Q&lt;digits&gt;</code>), or <code>asin</code> (max 64 chars); max 20 strings per namespace. Invalid ISBN check digits are rejected; valid ISBN-10s automatically populate <code>isbn13</code> and <code>978</code> ISBN-13s populate <code>isbn10</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>verified_none</code></td>
+                  <td>No</td>
+                  <td>Boolean. Cannot be <code>true</code> if <code>warnings</code> or <code>unmapped_labels</code> is non-empty.</td>
+                </tr>
+                <tr>
+                  <td><code>warnings</code></td>
+                  <td>No</td>
+                  <td>Array (max 50) of <code>{ id, severity?, spoiler?, scope?, note? }</code>. <code>id</code> must exist in <code>taxonomy.json</code> (deprecated IDs resolve to <code>replaced_by</code>, up to 5 hops). Duplicates are rejected. <code>severity</code> defaults to <code>unknown</code>; <code>scope</code> max 64 chars; <code>note</code> max <strong>240 UTF-8 bytes</strong>.</td>
+                </tr>
+                <tr>
+                  <td><code>unmapped_labels</code></td>
+                  <td>No</td>
+                  <td>Array (max 20) of free-text label strings (max 100 chars each, case-insensitively deduplicated).</td>
+                </tr>
+                <tr>
+                  <td><code>client</code></td>
+                  <td>No</td>
+                  <td>Optional app identifier string (truncated to 64 chars), recorded on the PR/issue for triage.</td>
+                </tr>
+                <tr>
+                  <td><code>cc0_confirmed</code></td>
+                  <td>Yes</td>
+                  <td>Must be literal boolean <code>true</code>. Obtain explicit user consent before setting this.</td>
+                </tr>
+                <tr>
+                  <td><code>original_observation</code></td>
+                  <td>Yes</td>
+                  <td>Must be literal boolean <code>true</code>. Confirms the entry is firsthand and not copied from a closed-ToS site.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>At least one of <code>warnings</code>, <code>unmapped_labels</code>, or <code>verified_none: true</code> is required. When a submission contains only <code>unmapped_labels</code> (no canonical <code>warnings</code> and <code>verified_none</code> is false), the Worker opens a <code>taxonomy-proposal</code> GitHub issue instead of a YAML contribution pull request.</p>
+
+          <pre><code>async function submitWarnings(contributeUrl, payload) {
+  const base = contributeUrl.replace(/\/+$/, "");
+  const res = await fetch(`${base}/v1/contributions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  const body = await res.json();
+  if (!res.ok) {
+    const err = new Error(body.error || `Submission failed (${res.status})`);
+    err.status = res.status;
+    err.details = body.details ?? [];
+    err.retryAfter = res.headers.get("Retry-After");
+    throw err;
+  }
+  return body;
+}
+
+// Example payload
+await submitWarnings("https://contribute.openwarnings.cc", {
+  media_type: "book",
+  title: "The Hobbit",
+  creators: [{ name: "J.R.R. Tolkien", role: "author" }],
+  release_year: 1937,
+  identifiers: {
+    isbn10: ["0-547-92822-X"],
+    openlibrary_work: ["OL262758W"],
+  },
+  verified_none: false,
+  warnings: [
+    {
+      id: "war.combat",
+      severity: "moderate",
+      spoiler: false,
+      note: "Sword fights and battle scenes.",
+    },
+  ],
+  client: "my-reader-app/1.2.0",
+  cc0_confirmed: true,
+  original_observation: true,
+});</code></pre>
+
+          <h3 id="submit-responses">Response payloads &amp; status codes</h3>
+          <p>Successful submissions return HTTP <code>201 Created</code> with either a pull request result or a taxonomy-proposal issue result:</p>
+
+          <pre><code>// Contribution pull request created (201)
+{
+  "status": "submitted",
+  "pr_number": 42,
+  "pr_url": "https://github.com/jduncan-rva/openwarnings/pull/42",
+  "work_id": "ow:book:ol:OL262758W",
+  "file_path": "contributions/books/hobbit-j-r-r-tolkien-f3a8307c.yaml"
+}
+
+// Taxonomy-only issue created (201, when only unmapped_labels are sent)
+{
+  "status": "submitted",
+  "issue_number": 43,
+  "issue_url": "https://github.com/jduncan-rva/openwarnings/issues/43",
+  "work_id": "ow:book:ol:OL262758W"
+}</code></pre>
+
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Meaning &amp; client handling</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>400</code></td>
+                  <td>Malformed JSON or validation error. Body contains <code>{ error, details }</code> — surface <code>details[]</code> next to the relevant form fields.</td>
+                </tr>
+                <tr>
+                  <td><code>401</code></td>
+                  <td>Deployment requires <code>INTAKE_AUTH_TOKEN</code> and the Bearer header was missing or invalid.</td>
+                </tr>
+                <tr>
+                  <td><code>405</code></td>
+                  <td>Wrong HTTP method (<code>Allow</code> header lists permitted methods).</td>
+                </tr>
+                <tr>
+                  <td><code>413</code></td>
+                  <td>Request body exceeded 32,768 bytes. Trim notes or split warnings.</td>
+                </tr>
+                <tr>
+                  <td><code>415</code></td>
+                  <td><code>Content-Type</code> header did not include <code>application/json</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>429</code></td>
+                  <td>Per-IP rate limit hit (defaults: 5/hour, 15/day). Back off using the <code>Retry-After</code> header (seconds).</td>
+                </tr>
+                <tr>
+                  <td><code>502</code></td>
+                  <td>Upstream GitHub API error. Safe to offer a retry later.</td>
+                </tr>
+                <tr>
+                  <td><code>503</code></td>
+                  <td>Intake submissions disabled or open intake PR queue is full (default cap: 50).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>For direct GitHub PR workflows and review expectations, see <a href="/docs/contributors/">Contributors &amp; curators</a>.</p>
+        </section>
+
+        <section aria-labelledby="runtime-adapters">
+          <h2 id="runtime-adapters">Local client-side runtime adapters</h2>
+          <p>Services with restrictive terms (such as The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, and Common Sense Media) cannot be redistributed inside OpenWarnings releases. Your app can still help readers unify warnings from their <strong>own</strong> exports or personal API keys by mapping them locally onto <code>taxonomy.json</code>.</p>
+
+          <ul>
+            <li><strong>StoryGraph CSV imports:</strong> Parse the user's exported <code>Content Warnings</code> column on-device and match terms against normalized <code>label</code> and <code>aliases</code> entries in <code>taxonomy.json</code>. Keep unmapped strings as custom local labels rather than dropping them.</li>
+            <li><strong>Per-user API keys (Hardcover, DoesTheDogDie, etc.):</strong> Query using the reader's own credentials locally, normalize hits into <code>&lt;domain&gt;.&lt;slug&gt;</code> IDs, and honor each provider's attribution, rate-limit, and caching rules.</li>
+            <li><strong>Keep local data separate:</strong> Store imported third-party rows and manual reader edits in your app's own database table so swapping in a newer <code>openwarnings.sqlite</code> never overwrites local corrections.</li>
+            <li><strong>Never auto-submit third-party data:</strong> Do not forward warnings imported from closed-ToS exports or APIs to <code>POST /v1/contributions</code>; submissions must be firsthand observations eligible for CC0-1.0.</li>
+          </ul>
+
+          <pre><code>export function buildAliasIndex(taxonomy) {
+  const byId = new Map(taxonomy.warnings.map((w) =&gt; [w.id, w]));
+  const byTerm = new Map();
+
+  function resolve(id) {
+    let current = id;
+    for (let hop = 0; hop &lt; 5; hop += 1) {
+      const entry = byId.get(current);
+      if (!entry) return null;
+      if (!entry.deprecated) return entry.id;
+      if (!entry.replaced_by) return null;
+      current = entry.replaced_by;
+    }
+    return null;
+  }
+
+  for (const w of taxonomy.warnings) {
+    const target = resolve(w.id);
+    if (!target) continue;
+    for (const term of [w.label, ...(w.aliases ?? [])]) {
+      const key = normalizeText(term);
+      if (key &amp;&amp; !byTerm.has(key)) byTerm.set(key, target);
+    }
+  }
+  return byTerm;
+}
+
+export function mapLocalWarning(rawLabel, aliasIndex) {
+  const key = normalizeText(rawLabel);
+  const canonicalId = aliasIndex.get(key);
+  if (canonicalId) return { warning_id: canonicalId, mapped: true };
+  return { custom_label: String(rawLabel).trim(), mapped: false };
+}
+
+// mapLocalWarning("puppy dies", aliasIndex) =&gt; { warning_id: "animals.dog-death", mapped: true }</code></pre>
+
+          <p>See <a href="/docs/taxonomy/">Taxonomy, sources &amp; licensing</a> for the full licensing boundary and canonical taxonomy rules, or <a href="/docs/maintainers/">Operating the pipeline</a> if you build custom releases.</p>
         </section>
       </article>
 
