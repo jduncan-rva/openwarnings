@@ -107,9 +107,162 @@
         <h1>Contributors &amp; curators</h1>
         <p class="ow-lead">Editorial standards, taxonomy proposals, pull request validation, and licensing hygiene for OpenWarnings records.</p>
 
-        <section aria-labelledby="coming-soon">
-          <h2 id="coming-soon">Content coming soon</h2>
-          <p>This guide is being published next. In the meantime, read <a href="https://github.com/jduncan-rva/openwarnings/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> on GitHub.</p>
+        <section aria-labelledby="ways-to-contribute">
+          <h2 id="ways-to-contribute">Ways to contribute</h2>
+          <p>OpenWarnings welcomes factual, openly licensed contributions in three forms:</p>
+          <ul>
+            <li><strong>Add or update warnings for a work</strong> by opening a pull request with a YAML file under <code>contributions/&lt;media_type&gt;/</code> (see <a href="https://github.com/jduncan-rva/openwarnings/blob/main/contributions/README.md">contributions/README.md</a>) or by filing a <a href="https://github.com/jduncan-rva/openwarnings/blob/main/.github/ISSUE_TEMPLATE/submit-warning.yml">Submit content warning</a> issue. Authors submitting warnings for their own books are especially welcome—see <a href="/docs/authors/">Authors &amp; publishers</a> for more context.</li>
+            <li><strong>Propose taxonomy improvements</strong> in <a href="https://github.com/jduncan-rva/openwarnings/blob/main/taxonomy/taxonomy.yaml">taxonomy/taxonomy.yaml</a>—new canonical slugs, aliases, UK/US spelling variants, or <code>parent</code> relationships—via pull request or the <a href="https://github.com/jduncan-rva/openwarnings/blob/main/.github/ISSUE_TEMPLATE/propose-taxonomy.yml">Propose taxonomy change</a> issue form.</li>
+            <li><strong>Improve parsers, resolvers, and tooling</strong> under <code>internal/</code> and <code>cmd/openwarnings/</code>.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="editorial-standards">
+          <h2 id="editorial-standards">Editorial standards</h2>
+          <p>Every record in OpenWarnings prioritizes factual restraint, auditability, and usefulness without spoiling a work:</p>
+          <ul>
+            <li><strong>Keep notes factual and spoiler-free:</strong> Optional <code>note</code> fields are capped at 240 bytes. Describe presence and scope concisely without revealing plot twists, character identities, or ending spoilers.</li>
+            <li><strong>Use canonical warning IDs:</strong> Map observations to existing <code>&lt;domain&gt;.&lt;slug&gt;</code> IDs in <code>taxonomy/taxonomy.yaml</code> whenever one fits. If a topic is missing or needs an alias, propose a taxonomy change rather than inventing ad-hoc labels.</li>
+            <li><strong>Include strong identifiers:</strong> For books, provide <code>openlibrary_work</code> (e.g. <code>OL85892W</code>), <code>isbn13</code>, and/or <code>wikidata</code> (e.g. <code>Q41542</code>) when known so downstream apps can match reliably across editions.</li>
+          </ul>
+
+          <h3 id="severity-scale">Severity scale</h3>
+          <p>Severity uses four ordered values aligned with The StoryGraph:</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Value</th>
+                  <th>Meaning</th>
+                  <th>Precedence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>graphic</code></td>
+                  <td>Explicit, detailed, intense, or central depiction.</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td><code>moderate</code></td>
+                  <td>Clearly present and notable, without being graphic.</td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td><code>minor</code></td>
+                  <td>Brief mention, implied, off-page, or background element.</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td><code>unknown</code></td>
+                  <td>Present, severity not assessed.</td>
+                  <td>0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>When multiple assertions reference the same <code>warning_id</code> on a work, the rolled-up severity takes the highest precedence observed, <code>spoiler</code> becomes <code>true</code> if any assertion sets it, <code>sources</code> lists the sorted unique <code>source_id</code> values, and <code>last_updated_at</code> uses the newest non-empty <code>source_updated_at</code> (falling back to <code>ingested_at</code>).</p>
+        </section>
+
+        <section aria-labelledby="verified-none">
+          <h2 id="verified-none">The high bar for <code>verified_none</code></h2>
+          <p>OpenWarnings enforces <strong>Absence ≠ Safe</strong> through three distinct <code>warning_status</code> values defined in <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">SPEC.md</a> §5:</p>
+          <div class="ow-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>has_warnings</code></td>
+                  <td>At least one canonical warning assertion is present on the work.</td>
+                </tr>
+                <tr>
+                  <td><code>verified_none</code></td>
+                  <td>At least one trusted source explicitly asserts that the work contains no applicable canonical warnings.</td>
+                </tr>
+                <tr>
+                  <td><code>unreviewed</code></td>
+                  <td>No warnings are recorded and no source has verified the work as warning-free. Never display this as “safe” or “no warnings.”</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <blockquote>
+            <p>Only set <code>verified_none: true</code> when you have read or reviewed the <strong>complete work</strong> and confirmed that <strong>none</strong> of the canonical warnings in <code>taxonomy/taxonomy.yaml</code> apply. When in doubt, omit <code>verified_none</code> (or leave it <code>false</code>) so the work remains <code>unreviewed</code>.</p>
+          </blockquote>
+          <p>Because <code>verified_none</code> is strictly scoped to the canonical taxonomy, it confirms the absence of listed canonical warnings—it is not a blanket claim about topics outside the taxonomy.</p>
+        </section>
+
+        <section aria-labelledby="proposing-taxonomy-changes">
+          <h2 id="proposing-taxonomy-changes">Proposing taxonomy changes</h2>
+          <p>To request a new canonical slug, add an alias or spelling variant, or deprecate an existing warning, use the <a href="https://github.com/jduncan-rva/openwarnings/blob/main/.github/ISSUE_TEMPLATE/propose-taxonomy.yml">Propose taxonomy change</a> issue form (<code>propose-taxonomy.yml</code>) on GitHub or open a pull request updating <code>taxonomy/taxonomy.yaml</code>.</p>
+          <p>The issue form asks for:</p>
+          <ul>
+            <li><strong>Change type:</strong> Add alias to existing warning, Add new canonical warning, or Deprecate / merge existing warning.</li>
+            <li><strong>Proposed ID or existing warning ID:</strong> For example, <code>animals.abuse</code> or <code>violence.new-slug</code>.</li>
+            <li><strong>Rationale &amp; examples:</strong> Why the slug or alias is needed, real-world book usage or <code>unmapped_report.json</code> frequency if available, and a brief description.</li>
+            <li><strong>License confirmation:</strong> Dedication of the contribution to the public domain under CC0-1.0.</li>
+          </ul>
+
+          <h3 id="taxonomy-rules">Taxonomy rules</h3>
+          <ul>
+            <li><strong>2-level lowercase IDs:</strong> Every ID follows <code>&lt;domain&gt;.&lt;slug&gt;</code> using lowercase ASCII letters, digits, and hyphens only.</li>
+            <li><strong>Immutability:</strong> Never rename, delete, or reuse a published warning ID. Retire obsolete slugs with <code>deprecated: true</code> and <code>replaced_by: "&lt;new-id&gt;"</code>.</li>
+            <li><strong>Zero alias collisions:</strong> Every normalized canonical label and alias must be globally unique across non-deprecated warnings. <code>openwarnings validate</code> enforces this automatically.</li>
+            <li><strong>Optional parent rollups:</strong> Specific leaf warnings may declare a <code>parent</code> in the taxonomy (for example, <code>animals.dog-death</code> → <code>parent: animals.death</code>) so consumers can filter or roll up at either level.</li>
+            <li><strong>Media applicability:</strong> Omit <code>media_types</code> for universal warnings; set explicit <code>media_types</code> only when a warning applies to specific media (for example, <code>disasters-phobias.flashing-lights</code>).</li>
+          </ul>
+          <p>For the full taxonomy structure and domains, see <a href="/docs/taxonomy/">Taxonomy, sources &amp; licensing</a>.</p>
+        </section>
+
+        <section aria-labelledby="pr-and-validation-flow">
+          <h2 id="pr-and-validation-flow">Pull request &amp; validation flow</h2>
+          <p>Place one YAML file per work inside <code>contributions/&lt;media_type&gt;/</code> (for example, <code>contributions/books/dracula-bram-stoker.yaml</code>):</p>
+          <pre><code>media_type: book
+title: Dracula
+creators:
+  - name: Bram Stoker
+    role: author
+release_year: 1897
+identifiers:
+  openlibrary_work:
+    - OL85892W
+  isbn13:
+    - "9780141439846"
+  wikidata:
+    - Q41542
+# Optional: set verified_none: true ONLY when you have reviewed the full work
+# and confirmed none of the canonical warnings apply. Leave false/omitted otherwise.
+verified_none: false
+warnings:
+  - id: violence.blood-gore
+    severity: moderate   # minor | moderate | graphic | unknown
+    spoiler: false
+    updated_at: "2026-12-24T00:00:00Z"
+    note: ""             # optional brief, spoiler-free factual context (&lt;= 240 chars)</code></pre>
+          <p>Run both checks before opening a pull request:</p>
+          <pre><code>make test
+go run ./cmd/openwarnings validate</code></pre>
+          <p>Both commands run in CI on every pull request and must pass cleanly. <code>openwarnings validate</code> verifies your contribution files and checks the canonical taxonomy for structural validity and zero alias collisions across non-deprecated warnings.</p>
+        </section>
+
+        <section aria-labelledby="licensing-hygiene">
+          <h2 id="licensing-hygiene">Licensing hygiene</h2>
+          <p>All direct contributions under <code>contributions/</code>, <code>taxonomy/</code>, <code>schema/</code>, and documentation are dedicated to the public domain under <strong>CC0-1.0</strong>. Code changes under <code>internal/</code> and <code>cmd/openwarnings/</code> are licensed under <strong>MIT</strong> (<a href="https://github.com/jduncan-rva/openwarnings/blob/main/LICENSE">LICENSE</a>).</p>
+
+          <h3 id="closed-tos-platforms">Why closed-ToS platforms cannot be copied</h3>
+          <p>Do <strong>not</strong> copy prose, descriptions, or warning lists from closed-ToS platforms, including <strong>The StoryGraph, Hardcover, DoesTheDogDie, Romance.io, Trigger Warning Database, and Common Sense Media</strong>. Their terms restrict bulk redistribution or lack open data licenses. Copying their data into OpenWarnings would violate those terms and conflict with the CC0-1.0 public-domain dedication required for published releases.</p>
+          <p>Record factual observations from works you have read or authored, or from openly licensed sources permitted by <a href="https://github.com/jduncan-rva/openwarnings/blob/main/SPEC.md">SPEC.md</a> §8:</p>
+          <ul>
+            <li><strong>Direct community contributions (<code>contributions/</code>):</strong> Dedicated under <code>CC0-1.0</code>.</li>
+            <li><strong>Open Library &amp; Wikidata identity metadata:</strong> <code>CC0-1.0</code>, used offline for work ID and ISBN reconciliation.</li>
+            <li><strong>BookTriggerWarnings.com (<code>btw</code>):</strong> Licensed <code>GFDL-1.3-or-later</code>; releases extract only factual canonical warning IDs, optional severity/spoiler flags, title/creator/year metadata, revision IDs, timestamps, and page URLs—never copied wiki prose or author quote blocks. Raw snapshots remain in local <code>.cache/</code> and are never published.</li>
+          </ul>
+          <p>Applications that want to integrate closed-ToS services can implement optional client-side runtime adapters or CSV importers that map a user’s own exports or API keys into the canonical taxonomy locally without redistributing closed data.</p>
         </section>
       </article>
 
